@@ -1,6 +1,8 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 const VARIANT = process.env.APP_VARIANT ?? 'development';
+/** Expo project (eas init). Not a secret; can be overridden with EAS_PROJECT_ID. */
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || 'b35905d7-59e2-4663-9960-6d51e24d087f';
 const suffix = VARIANT === 'production' ? '' : `.${VARIANT}`;
 const nameSuffix = VARIANT === 'production' ? '' : VARIANT === 'preview' ? ' (Preview)' : ' (Dev)';
 
@@ -10,6 +12,7 @@ const nameSuffix = VARIANT === 'production' ? '' : VARIANT === 'preview' ? ' (Pr
  */
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
+  owner: 'moumen-harnouf',
   name: `Campus Fix${nameSuffix}`,
   slug: 'campus-maintenance',
   scheme: 'campusfix',
@@ -76,13 +79,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-splash-screen', { image: './assets/splash.png', backgroundColor: '#11399A', imageWidth: 200 }],
   ],
   experiments: { typedRoutes: true, tsconfigPaths: true },
-  updates: { url: process.env.EAS_PROJECT_ID ? `https://u.expo.dev/${process.env.EAS_PROJECT_ID}` : undefined },
+  updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
   runtimeVersion: { policy: 'appVersion' },
   extra: {
     // Lets React Native honour I18nManager.forceRTL on both platforms.
     supportsRTL: true,
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000',
     webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3001',
-    eas: { projectId: process.env.EAS_PROJECT_ID || undefined },
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });
