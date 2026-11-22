@@ -1,0 +1,61 @@
+name: campus-maintenance
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: campus
+      POSTGRES_DB: campus
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # S3-compatible object storage for photos/videos (SeaweedFS; MinIO no longer
+  # publishes free Docker images). Same port 9000 and keys as before; the API
+  # creates the bucket on startup. Filer UI: http://localhost:8888
+  storage:
+    image: chrislusf/seaweedfs:4.01
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -filer
+    ports: ["9000:8333", "8888:8888"]
+    volumes:
+      - storagedata:/data
+      - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+
+  # Local SMTP catcher: UI at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.20
+    ports: ["1025:1025", "8025:8025"]
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file: apps/api/.env.example
+    environment:
+      DATABASE_URL: postgresql://campus:campus@postgres:5432/campus?schema=public
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://storage:8333
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+      SMTP_HOST: mailpit
+    ports: ["3000:3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      storage: { condition: service_started }
+    profiles: ["full"]
+
+volumes:
+  pgdata:
+  storagedata:

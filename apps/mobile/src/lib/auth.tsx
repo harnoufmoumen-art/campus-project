@@ -1,0 +1,80 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import type { LoginRequest, UserDto } from '@campus/api-client';
+import { api, onSessionExpired, tokenStore } from './api';
+import { changeLanguage } from './i18n';
+import { registerForPush, unregisterPush } from './notifications';
+
+export type MobileRole = 'REPORTER' | 'TECHNICIAN';
+
+interface AuthState {
+  /** undefined = loading, null = signed out */
+  user: UserDto | null | undefined;
+  role: MobileRole | null;
+  login: (body: LoginRequest) => Promise<UserDto>;
+  logout: () => Promise<void>;
+  refresh: () => Promise<unknown>;
+}
+const Ctx = createContext<AuthState | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const qc = useQueryClient();
+  const me = useQuery({
+    queryKey: ['me'],
+    queryFn: async () => ((await tokenStore.load()) ? api.auth.me() : null),
+    retry: false,
+    staleTime: 10 * 60_000,
+    // Keep the cached user when offline so the app opens without network.
+    networkMode: 'offlineFirst',
+  });
+
+  useEffect(() => {
+    onSessionExpired(() => {
+      qc.setQueryData(['me'], null);
+      router.replace('/login');
+    });
+  }, [qc]);
+
+  // (Re)register the Expo push token whenever a mobile user is signed in.
+  useEffect(() => {
+    if (me.data && (me.data.role === 'REPORTER' || me.data.role === 'TECHNICIAN')) void registerForPush();
+  }, [me.data]);
+
+  const login = useCallback(
+    async (body: LoginRequest) => {
+      const res = await api.auth.login(body);
+      await tokenStore.set(res);
+      qc.setQueryData(['me'], res.user);
+      // Adopt the profile language (may reload the app to switch RTL/LTR).
+      await changeLanguage(res.user.preferredLanguage);
+      return res.user;
+    },
+    [qc],
+  );
+
+  const logout = useCallback(async () => {
+    const tokens = await tokenStore.load();
+    const pushToken = await unregisterPush();
+    try {
+      await api.auth.logout(tokens?.refreshToken, pushToken ?? undefined);
+    } catch {
+      /* offline logout still clears local state */
+    }
+    await tokenStore.set(null);
+    qc.clear();
+    router.replace('/login');
+  }, [qc]);
+
+  const user = me.isLoading ? undefined : (me.data ?? null);
+  const role: MobileRole | null = user?.role === 'REPORTER' || user?.role === 'TECHNICIAN' ? user.role : null;
+
+  const value = useMemo<AuthState>(() => ({ user, role, login, logout, refresh: () => me.refetch() }), [user, role, login, logout, me]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useAuth() {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('useAuth outside AuthProvider');
+  return c;
+}

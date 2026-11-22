@@ -1,0 +1,783 @@
+// Campus Maintenance Platform — data model.
+// Every model except Tenant carries tenantId; the API enforces isolation through a
+// Prisma client extension (src/common/prisma/tenant-extension.ts).
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pg_trgm]
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum RoleName {
+  REPORTER
+  TECHNICIAN
+  SUPERVISOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Language {
+  ar
+  fr
+  en
+}
+
+enum DigitStyle {
+  LATN
+  ARAB
+}
+
+enum CalendarPreference {
+  GREGORIAN
+  HIJRI
+}
+
+enum TicketStatus {
+  NEW
+  ASSIGNED
+  ACCEPTED
+  IN_PROGRESS
+  ON_HOLD
+  RESOLVED
+  CLOSED
+  REOPENED
+  CANCELLED
+  DUPLICATE
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum MediaKind {
+  BEFORE
+  AFTER
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  AUDIO
+}
+
+enum AssignmentMethod {
+  AUTO
+  MANUAL
+}
+
+enum AssignmentStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  SUPERSEDED
+}
+
+enum NotificationEvent {
+  TICKET_CREATED
+  TICKET_ASSIGNED
+  TICKET_STATUS_CHANGED
+  SLA_WARNING
+  SLA_BREACHED
+  TICKET_RESOLVED
+  TICKET_REOPENED
+  TICKET_CLOSED
+  ASSIGNMENT_NEEDED
+  TICKET_COMMENTED
+}
+
+enum NotificationChannel {
+  PUSH
+  EMAIL
+  IN_APP
+  SMS
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum RecipientRole {
+  REPORTER
+  ASSIGNEE
+  SUPERVISORS
+  ADMINS
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+  WEB
+}
+
+enum PushProvider {
+  EXPO
+  FCM
+}
+
+// ───────────────────────────── Tenancy ─────────────────────────────
+
+model Tenant {
+  id              String   @id @default(uuid()) @db.Uuid
+  slug            String   @unique
+  name            String
+  defaultLanguage Language @default(fr)
+  timezone        String   @default("Africa/Algiers")
+  /// { autoCloseHours?: number, slaWarningPct?: number }
+  settings        Json     @default("{}")
+  isActive        Boolean  @default(true)
+  // Billing (managed by SUPER_ADMIN; no payment processor wired yet)
+  plan               String    @default("STANDARD")
+  seats              Int       @default(500)
+  billingEmail       String?
+  subscriptionStatus String    @default("ACTIVE")
+  currentPeriodEnd   DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  savedFilters          SavedFilter[]
+  reportSchedules       ReportSchedule[]
+
+  campuses              Campus[]
+  buildings             Building[]
+  floors                Floor[]
+  rooms                 Room[]
+  assets                Asset[]
+  users                 User[]
+  roles                 Role[]
+  teams                 Team[]
+  skills                TechnicianSkill[]
+  shifts                Shift[]
+  categories            Category[]
+  slaPolicies           SLAPolicy[]
+  tickets               Ticket[]
+  ticketMedia           TicketMedia[]
+  ticketComments        TicketComment[]
+  ticketStatusHistory   TicketStatusHistory[]
+  assignments           Assignment[]
+  ratings               Rating[]
+  notificationTemplates NotificationTemplate[]
+  notificationRules     NotificationRule[]
+  notifications         Notification[]
+  deviceTokens          DeviceToken[]
+  auditLogs             AuditLog[]
+  refreshTokens         RefreshToken[]
+  translations          Translation[]
+}
+
+// ───────────────────────────── Locations ─────────────────────────────
+
+model Campus {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  code      String
+  /// { ar, fr, en }
+  name      Json
+  address   String?
+  timezone  String   @default("Africa/Algiers")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  buildings Building[]
+  rooms     Room[]
+  tickets   Ticket[]
+  users     User[]
+  teams     Team[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model Building {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  campusId  String   @db.Uuid
+  code      String
+  name      Json
+  lat       Float?
+  lng       Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  campus  Campus   @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  floors  Floor[]
+  rooms   Room[]
+  tickets Ticket[]
+  users   User[]   @relation("UserPrimaryBuilding")
+
+  @@unique([tenantId, campusId, code])
+  @@index([tenantId, campusId])
+}
+
+model Floor {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  buildingId String   @db.Uuid
+  level      Int
+  name       Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  rooms    Room[]
+  tickets  Ticket[]
+
+  @@unique([tenantId, buildingId, level])
+  @@index([tenantId, buildingId])
+}
+
+model Room {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  campusId   String   @db.Uuid
+  buildingId String   @db.Uuid
+  floorId    String   @db.Uuid
+  code       String
+  name       Json
+  /// Opaque token printed on the QR label; globally unique.
+  qrCode     String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  campus   Campus   @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  floor    Floor    @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  assets   Asset[]
+  tickets  Ticket[]
+
+  @@unique([tenantId, buildingId, code])
+  @@index([tenantId, floorId])
+}
+
+model Asset {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  roomId       String   @db.Uuid
+  code         String
+  name         Json
+  type         String?
+  serialNumber String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  room    Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  tickets Ticket[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, roomId])
+}
+
+// ───────────────────────────── People ─────────────────────────────
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  name        RoleName
+  /// Optional fine-grained permission list (future use); guards use `name`.
+  permissions Json     @default("[]")
+  createdAt   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  users  User[]
+
+  @@unique([tenantId, name])
+}
+
+model User {
+  id                 String             @id @default(uuid()) @db.Uuid
+  tenantId           String             @db.Uuid
+  email              String
+  passwordHash       String
+  fullName           String
+  phone              String?
+  roleId             String             @db.Uuid
+  preferredLanguage  Language           @default(fr)
+  digitStyle         DigitStyle         @default(LATN)
+  calendarPreference CalendarPreference @default(GREGORIAN)
+  teamId             String?            @db.Uuid
+  /// Home campus — technicians are only auto-assigned within it (null = any campus).
+  campusId           String?            @db.Uuid
+  /// Preferred building — breaks ties during auto-assignment.
+  primaryBuildingId  String?            @db.Uuid
+  isActive           Boolean            @default(true)
+  lastLoginAt        DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role            Role            @relation(fields: [roleId], references: [id])
+  team            Team?           @relation("TeamMembers", fields: [teamId], references: [id], onDelete: SetNull)
+  supervisedTeams Team[]          @relation("TeamSupervisor")
+  campus          Campus?         @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  primaryBuilding Building?       @relation("UserPrimaryBuilding", fields: [primaryBuildingId], references: [id], onDelete: SetNull)
+  skills          TechnicianSkill[]
+  shifts          Shift[]
+  reportedTickets Ticket[]        @relation("TicketReporter")
+  assignedTickets Ticket[]        @relation("TicketAssignee")
+  assignments     Assignment[]    @relation("AssignmentTechnician")
+  assignmentsMade Assignment[]    @relation("AssignmentAssignedBy")
+  comments        TicketComment[]
+  ratings         Rating[]
+  notifications   Notification[]
+  deviceTokens    DeviceToken[]
+  refreshTokens   RefreshToken[]
+  uploadedMedia   TicketMedia[]
+  statusChanges   TicketStatusHistory[]
+  auditLogs       AuditLog[]
+  savedFilters    SavedFilter[]
+  reportSchedules ReportSchedule[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId, roleId])
+}
+
+model Team {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  name         String
+  campusId     String?  @db.Uuid
+  supervisorId String?  @db.Uuid
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  campus     Campus? @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  supervisor User?   @relation("TeamSupervisor", fields: [supervisorId], references: [id], onDelete: SetNull)
+  members    User[]  @relation("TeamMembers")
+
+  @@unique([tenantId, name])
+}
+
+model TechnicianSkill {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  userId     String   @db.Uuid
+  categoryId String   @db.Uuid
+  /// 1 (junior) … 5 (expert)
+  level      Int      @default(3)
+  createdAt  DateTime @default(now())
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, categoryId])
+  @@index([tenantId, categoryId])
+}
+
+model Shift {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  userId    String   @db.Uuid
+  startsAt  DateTime
+  endsAt    DateTime
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId, startsAt, endsAt])
+}
+
+// ───────────────────────────── Configuration ─────────────────────────────
+
+model Category {
+  id              String   @id @default(uuid()) @db.Uuid
+  tenantId        String   @db.Uuid
+  code            String
+  /// { ar, fr, en }
+  name            Json
+  icon            String?
+  defaultSeverity Severity @default(MEDIUM)
+  parentId        String?  @db.Uuid
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant      Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parent      Category?         @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[]        @relation("CategoryTree")
+  skills      TechnicianSkill[]
+  slaPolicies SLAPolicy[]
+  tickets     Ticket[]
+
+  @@unique([tenantId, code])
+}
+
+model SLAPolicy {
+  id                String   @id @default(uuid()) @db.Uuid
+  tenantId          String   @db.Uuid
+  name              String
+  severity          Severity
+  /// null = applies to every category with this severity (fallback policy)
+  categoryId        String?  @db.Uuid
+  responseMinutes   Int
+  resolutionMinutes Int
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  tickets  Ticket[]
+
+  @@index([tenantId, severity, categoryId])
+}
+
+model NotificationRule {
+  id         String                @id @default(uuid()) @db.Uuid
+  tenantId   String                @db.Uuid
+  event      NotificationEvent
+  channels   NotificationChannel[]
+  recipients RecipientRole[]
+  enabled    Boolean               @default(true)
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, event])
+}
+
+/// Per-tenant override of a notification message. Falls back to packages/i18n.
+model NotificationTemplate {
+  id        String              @id @default(uuid()) @db.Uuid
+  tenantId  String              @db.Uuid
+  event     NotificationEvent
+  language  Language
+  channel   NotificationChannel
+  subject   String
+  /// Supports {{ticketNumber}}, {{title}}, {{status}}, {{location}}, {{dueAt}}, {{reason}}, {{technician}}
+  body      String
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, event, language, channel])
+}
+
+/// Per-tenant override of any packages/i18n key (e.g. "status.NEW").
+model Translation {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  language  Language
+  key       String
+  value     String
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, language, key])
+}
+
+// ───────────────────────────── Tickets ─────────────────────────────
+
+model Ticket {
+  id               String       @id @default(uuid()) @db.Uuid
+  tenantId         String       @db.Uuid
+  /// Human-friendly reference shown in the UI ("#1042").
+  number           Int          @default(autoincrement())
+  title            String
+  description      String?
+  originalLanguage Language
+  /// normalizeArabic(title + description + location names) — trigram-indexed.
+  searchText       String       @default("")
+  status           TicketStatus @default(NEW)
+  severity         Severity
+  categoryId       String       @db.Uuid
+  campusId         String       @db.Uuid
+  buildingId       String?      @db.Uuid
+  floorId          String?      @db.Uuid
+  roomId           String?      @db.Uuid
+  assetId          String?      @db.Uuid
+  reporterId       String       @db.Uuid
+  assigneeId       String?      @db.Uuid
+  slaPolicyId      String?      @db.Uuid
+  responseDueAt    DateTime?
+  resolutionDueAt  DateTime?
+  slaPausedAt      DateTime?
+  slaWarnedAt      DateTime?
+  slaBreachedAt    DateTime?
+  escalationLevel  Int          @default(0)
+  acceptedAt       DateTime?
+  startedAt        DateTime?
+  resolvedAt       DateTime?
+  closedAt         DateTime?
+  resolutionNote   String?
+  holdReason       String?
+  cancelReason     String?
+  duplicateOfId    String?      @db.Uuid
+  reopenCount      Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  tenant      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  category    Category              @relation(fields: [categoryId], references: [id])
+  campus      Campus                @relation(fields: [campusId], references: [id])
+  building    Building?             @relation(fields: [buildingId], references: [id])
+  floor       Floor?                @relation(fields: [floorId], references: [id])
+  room        Room?                 @relation(fields: [roomId], references: [id])
+  asset       Asset?                @relation(fields: [assetId], references: [id])
+  reporter    User                  @relation("TicketReporter", fields: [reporterId], references: [id])
+  assignee    User?                 @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  slaPolicy   SLAPolicy?            @relation(fields: [slaPolicyId], references: [id], onDelete: SetNull)
+  duplicateOf Ticket?               @relation("TicketDuplicates", fields: [duplicateOfId], references: [id])
+  duplicates  Ticket[]              @relation("TicketDuplicates")
+  media       TicketMedia[]
+  comments    TicketComment[]
+  history     TicketStatusHistory[]
+  assignments Assignment[]
+  rating      Rating?
+  notifications Notification[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([tenantId, assigneeId, status])
+  @@index([tenantId, reporterId])
+  @@index([tenantId, campusId, buildingId])
+  @@index([tenantId, categoryId])
+  @@index([tenantId, createdAt])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model TicketMedia {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @db.Uuid
+  ticketId     String    @db.Uuid
+  kind         MediaKind
+  type         MediaType
+  /// Object key in the bucket (served via short-lived pre-signed GET URLs).
+  url          String
+  thumbnailUrl String?
+  takenAt      DateTime?
+  lat          Float?
+  lng          Float?
+  uploadedById String    @db.Uuid
+  createdAt    DateTime  @default(now())
+
+  tenant     Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ticket     Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  uploadedBy User   @relation(fields: [uploadedById], references: [id])
+
+  @@unique([tenantId, url])
+  @@index([tenantId, ticketId, kind])
+}
+
+model TicketComment {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  ticketId   String   @db.Uuid
+  authorId   String   @db.Uuid
+  body       String
+  /// Internal comments are hidden from reporters.
+  isInternal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id])
+
+  @@index([tenantId, ticketId])
+}
+
+model TicketStatusHistory {
+  id         String        @id @default(uuid()) @db.Uuid
+  tenantId   String        @db.Uuid
+  ticketId   String        @db.Uuid
+  fromStatus TicketStatus?
+  toStatus   TicketStatus
+  /// null = system (auto-assign, SLA job, auto-close)
+  actorId    String?       @db.Uuid
+  reason     String?
+  createdAt  DateTime      @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor  User?  @relation(fields: [actorId], references: [id])
+
+  @@index([tenantId, ticketId, createdAt])
+}
+
+model Assignment {
+  id            String           @id @default(uuid()) @db.Uuid
+  tenantId      String           @db.Uuid
+  ticketId      String           @db.Uuid
+  technicianId  String           @db.Uuid
+  assignedById  String?          @db.Uuid
+  method        AssignmentMethod
+  status        AssignmentStatus @default(PENDING)
+  declineReason String?
+  respondedAt   DateTime?
+  createdAt     DateTime         @default(now())
+
+  tenant     Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ticket     Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  technician User   @relation("AssignmentTechnician", fields: [technicianId], references: [id])
+  assignedBy User?  @relation("AssignmentAssignedBy", fields: [assignedById], references: [id])
+
+  @@index([tenantId, ticketId])
+  @@index([tenantId, technicianId, status])
+}
+
+model Rating {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  ticketId  String   @unique @db.Uuid
+  raterId   String   @db.Uuid
+  score     Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  rater  User   @relation(fields: [raterId], references: [id])
+
+  @@index([tenantId])
+}
+
+// ───────────────────────────── Notifications ─────────────────────────────
+
+model Notification {
+  id        String              @id @default(uuid()) @db.Uuid
+  tenantId  String              @db.Uuid
+  userId    String              @db.Uuid
+  ticketId  String?             @db.Uuid
+  event     NotificationEvent
+  channel   NotificationChannel
+  language  Language
+  title     String
+  body      String
+  data      Json?
+  status    NotificationStatus  @default(PENDING)
+  error     String?
+  sentAt    DateTime?
+  readAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, userId, channel, readAt])
+}
+
+model DeviceToken {
+  id         String         @id @default(uuid()) @db.Uuid
+  tenantId   String         @db.Uuid
+  userId     String         @db.Uuid
+  token      String         @unique
+  platform   DevicePlatform
+  provider   PushProvider
+  lastSeenAt DateTime       @default(now())
+  createdAt  DateTime       @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+}
+
+// ───────────────────────────── Security / audit ─────────────────────────────
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  tenantId   String    @db.Uuid
+  userId     String    @db.Uuid
+  /// sha256 of the opaque token — the raw token is never stored.
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?   @db.Uuid
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  actorId   String?  @db.Uuid
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor  User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, entity, entityId])
+  @@index([tenantId, createdAt])
+}
+
+// ───────────────────────────── Dashboard ─────────────────────────────
+
+/// Named ticket-list filters saved by a user (optionally shared with the tenant's staff).
+model SavedFilter {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  userId    String   @db.Uuid
+  name      String
+  scope     String   @default("tickets")
+  filters   Json
+  isShared  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+}
+
+/// Weekly KPI report emailed as PDF (BullMQ job scheduler, tenant timezone).
+model ReportSchedule {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  createdById String    @db.Uuid
+  name        String
+  recipients  String[]
+  language    Language
+  /// 0 = Sunday … 6 = Saturday
+  dayOfWeek   Int
+  /// 0..23, tenant local time
+  hour        Int
+  /// Report covers the last N days
+  periodDays  Int       @default(7)
+  /// Optional analytics filters: { campusId?, buildingId?, categoryId? }
+  filters     Json      @default("{}")
+  enabled     Boolean   @default(true)
+  lastRunAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}

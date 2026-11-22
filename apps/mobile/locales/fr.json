@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "Campus Fix",
+  "NSCameraUsageDescription": "L'application utilise la caméra pour scanner les codes QR des salles et photographier les problèmes.",
+  "NSMicrophoneUsageDescription": "L'application enregistre le son des vidéos et des notes vocales.",
+  "NSPhotoLibraryUsageDescription": "L'application joint des photos et vidéos de votre galerie aux signalements.",
+  "NSLocationWhenInUseUsageDescription": "L'application ajoute la position aux photos pour aider le technicien."
+}

@@ -1,0 +1,7 @@
+{
+  "CFBundleDisplayName": "صيانة الحرم",
+  "NSCameraUsageDescription": "يستخدم التطبيق الكاميرا لمسح رموز QR للقاعات وتصوير المشكلات.",
+  "NSMicrophoneUsageDescription": "يسجّل التطبيق الصوت مع الفيديو والملاحظات الصوتية.",
+  "NSPhotoLibraryUsageDescription": "يرفق التطبيق صورًا ومقاطع من معرضك بالبلاغات.",
+  "NSLocationWhenInUseUsageDescription": "يضيف التطبيق الموقع إلى الصور ليجد الفني المشكلة بسهولة."
+}

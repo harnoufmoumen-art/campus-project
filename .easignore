@@ -1,0 +1,17 @@
+# Files EAS Build must NOT upload to Expo's build servers.
+# Secrets
+.env
+.env.*
+**/.env
+**/.env.local
+!**/.env.example
+# Dependencies and build output (rebuilt on the server)
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+# Not needed for the mobile build
+apps/api/prisma/migrations
+.claude

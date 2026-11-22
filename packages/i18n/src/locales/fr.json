@@ -1,0 +1,173 @@
+{
+  "app": {
+    "name": "Maintenance du campus"
+  },
+  "status": {
+    "NEW": "Nouveau",
+    "ASSIGNED": "Assigné",
+    "ACCEPTED": "Accepté",
+    "IN_PROGRESS": "En cours",
+    "ON_HOLD": "En attente",
+    "RESOLVED": "Résolu",
+    "CLOSED": "Clôturé",
+    "REOPENED": "Rouvert",
+    "CANCELLED": "Annulé",
+    "DUPLICATE": "Doublon"
+  },
+  "severity": {
+    "LOW": "Faible",
+    "MEDIUM": "Moyenne",
+    "HIGH": "Élevée",
+    "CRITICAL": "Critique"
+  },
+  "role": {
+    "REPORTER": "Déclarant",
+    "TECHNICIAN": "Technicien",
+    "SUPERVISOR": "Superviseur",
+    "ADMIN": "Administrateur",
+    "SUPER_ADMIN": "Super administrateur"
+  },
+  "category": {
+    "ELECTRICAL": "Électricité",
+    "PLUMBING": "Plomberie",
+    "HVAC": "Chauffage et climatisation",
+    "CARPENTRY": "Menuiserie et mobilier",
+    "IT": "Informatique et réseau",
+    "CLEANING": "Nettoyage",
+    "SAFETY": "Sécurité",
+    "OTHER": "Autre"
+  },
+  "errors": {
+    "unauthorized": "Authentification requise.",
+    "forbidden": "Vous n'avez pas l'autorisation d'effectuer cette action.",
+    "notFound": "{{entity}} introuvable.",
+    "validation": "Certains champs sont invalides.",
+    "conflict": "Cet enregistrement entre en conflit avec un enregistrement existant.",
+    "internal": "Une erreur inattendue s'est produite.",
+    "tooManyRequests": "Trop de requêtes, veuillez réessayer plus tard.",
+    "invalidCredentials": "E-mail ou mot de passe incorrect.",
+    "invalidRefreshToken": "Votre session a expiré. Veuillez vous reconnecter.",
+    "tenantAmbiguous": "Cet e-mail appartient à plusieurs organisations. Veuillez préciser l'organisation.",
+    "invalidTransition": "Un ticket ne peut pas passer de « {{from}} » à « {{to}} ».",
+    "beforeMediaRequired": "Au moins une photo ou vidéo « avant » est requise.",
+    "afterMediaRequired": "Au moins une photo ou vidéo « après » est requise pour résoudre un ticket.",
+    "resolutionNoteRequired": "Une note de résolution est requise.",
+    "mediaNotFound": "Le fichier envoyé est introuvable. Veuillez le renvoyer.",
+    "mediaKeyInvalid": "Référence de média invalide.",
+    "unsupportedMediaType": "Type de fichier non pris en charge : {{type}}.",
+    "mediaTooLarge": "Fichier trop volumineux (max {{max}} Mo).",
+    "reasonRequired": "Un motif est requis.",
+    "duplicateOfSelf": "Un ticket ne peut pas être un doublon de lui-même.",
+    "ratingNotAllowed": "Seul le déclarant peut évaluer un ticket résolu ou clôturé.",
+    "ratingExists": "Ce ticket a déjà été évalué.",
+    "technicianNotEligible": "L'utilisateur sélectionné n'est pas un technicien actif.",
+    "emailTaken": "Cet e-mail est déjà utilisé.",
+    "qrNotFound": "Aucune salle ne correspond à ce code QR.",
+    "notAssignee": "Seul le technicien assigné peut effectuer cette action."
+  },
+  "entity": {
+    "ticket": "Ticket",
+    "room": "Salle",
+    "user": "Utilisateur",
+    "campus": "Campus",
+    "building": "Bâtiment",
+    "floor": "Étage",
+    "asset": "Équipement",
+    "category": "Catégorie",
+    "record": "Enregistrement"
+  },
+  "notifications": {
+    "TICKET_CREATED": {
+      "title": "Nouveau ticket n°{{ticketNumber}}",
+      "body": "{{title}} — {{location}}"
+    },
+    "TICKET_ASSIGNED": {
+      "title": "Ticket n°{{ticketNumber}} qui vous est assigné",
+      "body": "{{title}} — {{location}}. Échéance : {{dueAt}}."
+    },
+    "TICKET_STATUS_CHANGED": {
+      "title": "Ticket n°{{ticketNumber}} : {{status}}",
+      "body": "« {{title}} » est maintenant {{status}}."
+    },
+    "SLA_WARNING": {
+      "title": "Alerte SLA : ticket n°{{ticketNumber}}",
+      "body": "75 % du délai de résolution est écoulé pour « {{title}} ». Échéance : {{dueAt}}."
+    },
+    "SLA_BREACHED": {
+      "title": "SLA dépassé : ticket n°{{ticketNumber}}",
+      "body": "« {{title}} » ({{location}}) a dépassé son échéance ({{dueAt}}). Escaladé."
+    },
+    "TICKET_RESOLVED": {
+      "title": "Ticket n°{{ticketNumber}} résolu",
+      "body": "« {{title}} » a été résolu. Merci de confirmer ou de le rouvrir."
+    },
+    "TICKET_REOPENED": {
+      "title": "Ticket n°{{ticketNumber}} rouvert",
+      "body": "« {{title}} » a été rouvert : {{reason}}"
+    },
+    "TICKET_CLOSED": {
+      "title": "Ticket n°{{ticketNumber}} clôturé",
+      "body": "« {{title}} » est clôturé. Merci !"
+    },
+    "ASSIGNMENT_NEEDED": {
+      "title": "Assignation manuelle requise : n°{{ticketNumber}}",
+      "body": "Aucun technicien disponible pour « {{title}} » ({{location}})."
+    },
+    "TICKET_COMMENTED": {
+      "title": "Nouveau commentaire sur n°{{ticketNumber}}",
+      "body": "{{author}} : {{comment}}"
+    }
+  },
+  "email": {
+    "greeting": "Bonjour {{name}},",
+    "viewTicket": "Voir le ticket",
+    "footer": "Vous recevez ce message de la plateforme de maintenance du campus.",
+    "reportSubject": "{{name}} — rapport de maintenance",
+    "reportBody": "Veuillez trouver ci-joint le rapport de maintenance du {{from}} au {{to}}."
+  },
+  "label": {
+    "scanToReport": "Scannez pour signaler un problème",
+    "room": "Salle",
+    "building": "Bâtiment",
+    "floor": "Étage"
+  },
+  "report": {
+    "title": "Rapport de maintenance",
+    "period": "Période",
+    "generatedAt": "Généré le",
+    "total": "Total des tickets",
+    "open": "Ouverts",
+    "resolved": "Résolus sur la période",
+    "slaCompliance": "Respect du SLA",
+    "avgResolution": "Délai moyen de résolution",
+    "avgRating": "Note moyenne",
+    "byStatus": "Par statut",
+    "bySeverity": "Par gravité",
+    "topTechnicians": "Techniciens",
+    "recurring": "Problèmes récurrents",
+    "minutes": "min",
+    "columns": {
+      "number": "N°",
+      "title": "Titre",
+      "status": "Statut",
+      "severity": "Gravité",
+      "category": "Catégorie",
+      "campus": "Campus",
+      "building": "Bâtiment",
+      "room": "Salle",
+      "reporter": "Déclarant",
+      "assignee": "Technicien",
+      "createdAt": "Créé le",
+      "resolvedAt": "Résolu le",
+      "dueAt": "Échéance",
+      "breached": "SLA dépassé",
+      "count": "Nombre",
+      "name": "Nom",
+      "assigned": "Assignés",
+      "resolvedCount": "Résolus",
+      "rating": "Note"
+    },
+    "yes": "Oui",
+    "no": "Non"
+  }
+}

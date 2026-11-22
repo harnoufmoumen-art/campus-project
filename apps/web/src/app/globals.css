@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Theme tokens (HSL triplets). Contrast targets WCAG AA:
+ *  - body text on background ≥ 7:1, muted text ≥ 4.5:1
+ *  - status "fg" colours are used as text on a ~12% tint of the same hue and meet 4.5:1.
+ */
+@layer base {
+  :root {
+    --background: 210 33% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 79% 32%; /* deep institutional blue #11399a */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 32% 93%;
+    --secondary-foreground: 222 47% 15%;
+    --muted: 214 32% 94%;
+    --muted-foreground: 215 19% 35%;
+    --accent: 214 60% 94%;
+    --accent-foreground: 221 79% 28%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 25% 86%;
+    --input: 214 25% 80%;
+    --ring: 221 79% 42%;
+    --radius: 0.5rem;
+
+    --sidebar: 222 55% 16%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-muted: 216 25% 72%;
+
+    --status-new: 215 14% 50%;
+    --status-new-fg: 215 25% 27%;
+    --status-assigned: 217 91% 55%;
+    --status-assigned-fg: 221 83% 33%;
+    --status-accepted: 199 89% 45%;
+    --status-accepted-fg: 201 90% 25%;
+    --status-progress: 25 95% 53%;
+    --status-progress-fg: 21 90% 30%;
+    --status-hold: 271 76% 58%;
+    --status-hold-fg: 272 70% 35%;
+    --status-resolved: 173 80% 36%;
+    --status-resolved-fg: 175 84% 20%;
+    --status-closed: 142 71% 40%;
+    --status-closed-fg: 143 64% 22%;
+    --status-overdue: 0 84% 55%;
+    --status-overdue-fg: 0 74% 35%;
+  }
+
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 96%;
+    --card: 222 40% 10%;
+    --card-foreground: 210 40% 96%;
+    --popover: 222 40% 10%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 217 91% 65%;
+    --primary-foreground: 222 47% 8%;
+    --secondary: 217 25% 18%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 25% 16%;
+    --muted-foreground: 215 20% 72%;
+    --accent: 217 30% 20%;
+    --accent-foreground: 210 40% 96%;
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 217 20% 22%;
+    --input: 217 20% 28%;
+    --ring: 217 91% 65%;
+
+    --sidebar: 222 47% 9%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-muted: 215 20% 68%;
+
+    --status-new: 215 14% 60%;
+    --status-new-fg: 214 25% 82%;
+    --status-assigned: 217 91% 60%;
+    --status-assigned-fg: 213 94% 80%;
+    --status-accepted: 199 89% 55%;
+    --status-accepted-fg: 199 90% 78%;
+    --status-progress: 27 96% 61%;
+    --status-progress-fg: 31 97% 75%;
+    --status-hold: 270 80% 70%;
+    --status-hold-fg: 269 97% 85%;
+    --status-resolved: 172 66% 50%;
+    --status-resolved-fg: 171 77% 72%;
+    --status-closed: 142 69% 58%;
+    --status-closed-fg: 141 79% 78%;
+    --status-overdue: 0 84% 64%;
+    --status-overdue-fg: 0 94% 82%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    --font-sans: var(--font-inter), var(--font-plex-arabic);
+  }
+  /* Arabic: IBM Plex Sans Arabic first (it also has Latin glyphs, keeping mixed text consistent). */
+  html[lang='ar'] {
+    --font-sans: var(--font-plex-arabic), var(--font-inter);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  /* Tabular numerals for KPIs, tables and countdowns. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  /* Mirror directional icons (chevrons, arrows) in RTL — never logos, media or QR codes. */
+  .flip-rtl {
+    @apply rtl:-scale-x-100;
+  }
+}
+
+/* Recharts: keep tooltips readable in both themes */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: hsl(var(--popover)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--popover-foreground));
+  border-radius: var(--radius);
+}

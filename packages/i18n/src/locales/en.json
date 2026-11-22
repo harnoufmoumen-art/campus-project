@@ -1,0 +1,173 @@
+{
+  "app": {
+    "name": "Campus Maintenance"
+  },
+  "status": {
+    "NEW": "New",
+    "ASSIGNED": "Assigned",
+    "ACCEPTED": "Accepted",
+    "IN_PROGRESS": "In progress",
+    "ON_HOLD": "On hold",
+    "RESOLVED": "Resolved",
+    "CLOSED": "Closed",
+    "REOPENED": "Reopened",
+    "CANCELLED": "Cancelled",
+    "DUPLICATE": "Duplicate"
+  },
+  "severity": {
+    "LOW": "Low",
+    "MEDIUM": "Medium",
+    "HIGH": "High",
+    "CRITICAL": "Critical"
+  },
+  "role": {
+    "REPORTER": "Reporter",
+    "TECHNICIAN": "Technician",
+    "SUPERVISOR": "Supervisor",
+    "ADMIN": "Administrator",
+    "SUPER_ADMIN": "Super administrator"
+  },
+  "category": {
+    "ELECTRICAL": "Electrical",
+    "PLUMBING": "Plumbing",
+    "HVAC": "Heating & air conditioning",
+    "CARPENTRY": "Carpentry & furniture",
+    "IT": "IT & network",
+    "CLEANING": "Cleaning",
+    "SAFETY": "Safety & security",
+    "OTHER": "Other"
+  },
+  "errors": {
+    "unauthorized": "Authentication required.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "{{entity}} not found.",
+    "validation": "Some fields are invalid.",
+    "conflict": "This record conflicts with an existing one.",
+    "internal": "An unexpected error occurred.",
+    "tooManyRequests": "Too many requests, please try again later.",
+    "invalidCredentials": "Invalid email or password.",
+    "invalidRefreshToken": "Your session has expired. Please sign in again.",
+    "tenantAmbiguous": "This email belongs to several organizations. Please specify the organization.",
+    "invalidTransition": "A ticket cannot move from \"{{from}}\" to \"{{to}}\".",
+    "beforeMediaRequired": "At least one \"before\" photo or video is required.",
+    "afterMediaRequired": "At least one \"after\" photo or video is required to resolve a ticket.",
+    "resolutionNoteRequired": "A resolution note is required.",
+    "mediaNotFound": "The uploaded file could not be found. Please upload it again.",
+    "mediaKeyInvalid": "Invalid media reference.",
+    "unsupportedMediaType": "Unsupported file type: {{type}}.",
+    "mediaTooLarge": "File is too large (max {{max}} MB).",
+    "reasonRequired": "A reason is required.",
+    "duplicateOfSelf": "A ticket cannot be a duplicate of itself.",
+    "ratingNotAllowed": "Only the reporter can rate a closed or resolved ticket.",
+    "ratingExists": "This ticket has already been rated.",
+    "technicianNotEligible": "The selected user is not an active technician.",
+    "emailTaken": "This email is already in use.",
+    "qrNotFound": "No room matches this QR code.",
+    "notAssignee": "Only the assigned technician can perform this action."
+  },
+  "entity": {
+    "ticket": "Ticket",
+    "room": "Room",
+    "user": "User",
+    "campus": "Campus",
+    "building": "Building",
+    "floor": "Floor",
+    "asset": "Asset",
+    "category": "Category",
+    "record": "Record"
+  },
+  "notifications": {
+    "TICKET_CREATED": {
+      "title": "New ticket #{{ticketNumber}}",
+      "body": "{{title}} — {{location}}"
+    },
+    "TICKET_ASSIGNED": {
+      "title": "Ticket #{{ticketNumber}} assigned to you",
+      "body": "{{title}} — {{location}}. Due {{dueAt}}."
+    },
+    "TICKET_STATUS_CHANGED": {
+      "title": "Ticket #{{ticketNumber}}: {{status}}",
+      "body": "{{title}} is now {{status}}."
+    },
+    "SLA_WARNING": {
+      "title": "SLA warning: ticket #{{ticketNumber}}",
+      "body": "75% of the resolution time has elapsed for \"{{title}}\". Due {{dueAt}}."
+    },
+    "SLA_BREACHED": {
+      "title": "SLA breached: ticket #{{ticketNumber}}",
+      "body": "\"{{title}}\" at {{location}} missed its deadline ({{dueAt}}). Escalated."
+    },
+    "TICKET_RESOLVED": {
+      "title": "Ticket #{{ticketNumber}} resolved",
+      "body": "\"{{title}}\" has been resolved. Please confirm or reopen it."
+    },
+    "TICKET_REOPENED": {
+      "title": "Ticket #{{ticketNumber}} reopened",
+      "body": "\"{{title}}\" was reopened: {{reason}}"
+    },
+    "TICKET_CLOSED": {
+      "title": "Ticket #{{ticketNumber}} closed",
+      "body": "\"{{title}}\" is closed. Thank you!"
+    },
+    "ASSIGNMENT_NEEDED": {
+      "title": "Manual assignment needed: #{{ticketNumber}}",
+      "body": "No available technician for \"{{title}}\" at {{location}}."
+    },
+    "TICKET_COMMENTED": {
+      "title": "New comment on #{{ticketNumber}}",
+      "body": "{{author}}: {{comment}}"
+    }
+  },
+  "email": {
+    "greeting": "Hello {{name}},",
+    "viewTicket": "View ticket",
+    "footer": "You are receiving this message from the campus maintenance platform.",
+    "reportSubject": "{{name}} — maintenance report",
+    "reportBody": "Please find attached the maintenance report for {{from}} → {{to}}."
+  },
+  "label": {
+    "scanToReport": "Scan to report a problem",
+    "room": "Room",
+    "building": "Building",
+    "floor": "Floor"
+  },
+  "report": {
+    "title": "Maintenance report",
+    "period": "Period",
+    "generatedAt": "Generated at",
+    "total": "Total tickets",
+    "open": "Open",
+    "resolved": "Resolved in period",
+    "slaCompliance": "SLA compliance",
+    "avgResolution": "Average resolution time",
+    "avgRating": "Average rating",
+    "byStatus": "By status",
+    "bySeverity": "By severity",
+    "topTechnicians": "Technicians",
+    "recurring": "Recurring issues",
+    "minutes": "min",
+    "columns": {
+      "number": "#",
+      "title": "Title",
+      "status": "Status",
+      "severity": "Severity",
+      "category": "Category",
+      "campus": "Campus",
+      "building": "Building",
+      "room": "Room",
+      "reporter": "Reporter",
+      "assignee": "Technician",
+      "createdAt": "Created",
+      "resolvedAt": "Resolved",
+      "dueAt": "Due",
+      "breached": "SLA breached",
+      "count": "Count",
+      "name": "Name",
+      "assigned": "Assigned",
+      "resolvedCount": "Resolved",
+      "rating": "Rating"
+    },
+    "yes": "Yes",
+    "no": "No"
+  }
+}

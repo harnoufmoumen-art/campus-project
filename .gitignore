@@ -1,0 +1,30 @@
+# Dependencies & build output
+node_modules
+dist
+coverage
+.turbo
+.next
+*.tsbuildinfo
+*.log
+
+# Secrets / local settings (examples are committed)
+.env
+.env.*
+!.env.example
+
+# Generated
+apps/api/openapi.json
+next-env.d.ts
+
+# Expo / React Native
+apps/mobile/.expo
+apps/mobile/android
+apps/mobile/ios
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# Local tool settings
+.claude/settings.local.json

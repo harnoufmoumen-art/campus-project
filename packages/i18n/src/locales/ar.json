@@ -1,0 +1,173 @@
+{
+  "app": {
+    "name": "صيانة الحرم الجامعي"
+  },
+  "status": {
+    "NEW": "جديد",
+    "ASSIGNED": "مُسند",
+    "ACCEPTED": "مقبول",
+    "IN_PROGRESS": "قيد التنفيذ",
+    "ON_HOLD": "معلّق",
+    "RESOLVED": "تم الحل",
+    "CLOSED": "مغلق",
+    "REOPENED": "أعيد فتحه",
+    "CANCELLED": "ملغى",
+    "DUPLICATE": "مكرر"
+  },
+  "severity": {
+    "LOW": "منخفضة",
+    "MEDIUM": "متوسطة",
+    "HIGH": "عالية",
+    "CRITICAL": "حرجة"
+  },
+  "role": {
+    "REPORTER": "مُبلِّغ",
+    "TECHNICIAN": "فني",
+    "SUPERVISOR": "مشرف",
+    "ADMIN": "مسؤول",
+    "SUPER_ADMIN": "مسؤول عام"
+  },
+  "category": {
+    "ELECTRICAL": "كهرباء",
+    "PLUMBING": "سباكة",
+    "HVAC": "تدفئة وتكييف",
+    "CARPENTRY": "نجارة وأثاث",
+    "IT": "معلوماتية وشبكات",
+    "CLEANING": "تنظيف",
+    "SAFETY": "سلامة وأمن",
+    "OTHER": "أخرى"
+  },
+  "errors": {
+    "unauthorized": "يجب تسجيل الدخول.",
+    "forbidden": "ليست لديك صلاحية للقيام بهذا الإجراء.",
+    "notFound": "{{entity}} غير موجود.",
+    "validation": "بعض الحقول غير صالحة.",
+    "conflict": "هذا السجل يتعارض مع سجل موجود.",
+    "internal": "حدث خطأ غير متوقع.",
+    "tooManyRequests": "طلبات كثيرة جدًا، يرجى المحاولة لاحقًا.",
+    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "invalidRefreshToken": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مجددًا.",
+    "tenantAmbiguous": "هذا البريد الإلكتروني مرتبط بعدة مؤسسات. يرجى تحديد المؤسسة.",
+    "invalidTransition": "لا يمكن نقل البلاغ من «{{from}}» إلى «{{to}}».",
+    "beforeMediaRequired": "يجب إرفاق صورة أو فيديو واحد على الأقل «قبل» الإصلاح.",
+    "afterMediaRequired": "يجب إرفاق صورة أو فيديو واحد على الأقل «بعد» الإصلاح لحل البلاغ.",
+    "resolutionNoteRequired": "ملاحظة الحل مطلوبة.",
+    "mediaNotFound": "تعذر العثور على الملف المرفوع. يرجى رفعه مجددًا.",
+    "mediaKeyInvalid": "مرجع الوسائط غير صالح.",
+    "unsupportedMediaType": "نوع الملف غير مدعوم: {{type}}.",
+    "mediaTooLarge": "حجم الملف كبير جدًا (الحد الأقصى {{max}} ميغابايت).",
+    "reasonRequired": "السبب مطلوب.",
+    "duplicateOfSelf": "لا يمكن أن يكون البلاغ مكررًا لنفسه.",
+    "ratingNotAllowed": "يمكن للمُبلِّغ فقط تقييم بلاغ تم حله أو إغلاقه.",
+    "ratingExists": "تم تقييم هذا البلاغ مسبقًا.",
+    "technicianNotEligible": "المستخدم المحدد ليس فنيًا نشطًا.",
+    "emailTaken": "هذا البريد الإلكتروني مستخدم بالفعل.",
+    "qrNotFound": "لا توجد قاعة مطابقة لرمز QR هذا.",
+    "notAssignee": "يمكن للفني المُسند إليه فقط القيام بهذا الإجراء."
+  },
+  "entity": {
+    "ticket": "البلاغ",
+    "room": "القاعة",
+    "user": "المستخدم",
+    "campus": "الحرم الجامعي",
+    "building": "المبنى",
+    "floor": "الطابق",
+    "asset": "المعدّة",
+    "category": "الفئة",
+    "record": "السجل"
+  },
+  "notifications": {
+    "TICKET_CREATED": {
+      "title": "بلاغ جديد رقم {{ticketNumber}}",
+      "body": "{{title}} — {{location}}"
+    },
+    "TICKET_ASSIGNED": {
+      "title": "تم إسناد البلاغ رقم {{ticketNumber}} إليك",
+      "body": "{{title}} — {{location}}. الموعد النهائي: {{dueAt}}."
+    },
+    "TICKET_STATUS_CHANGED": {
+      "title": "البلاغ رقم {{ticketNumber}}: {{status}}",
+      "body": "حالة «{{title}}» الآن: {{status}}."
+    },
+    "SLA_WARNING": {
+      "title": "تنبيه مهلة الخدمة: البلاغ رقم {{ticketNumber}}",
+      "body": "انقضى 75٪ من مهلة حل «{{title}}». الموعد النهائي: {{dueAt}}."
+    },
+    "SLA_BREACHED": {
+      "title": "تجاوز مهلة الخدمة: البلاغ رقم {{ticketNumber}}",
+      "body": "تجاوز «{{title}}» في {{location}} موعده النهائي ({{dueAt}}). تم التصعيد."
+    },
+    "TICKET_RESOLVED": {
+      "title": "تم حل البلاغ رقم {{ticketNumber}}",
+      "body": "تم حل «{{title}}». يرجى التأكيد أو إعادة فتحه."
+    },
+    "TICKET_REOPENED": {
+      "title": "أعيد فتح البلاغ رقم {{ticketNumber}}",
+      "body": "أعيد فتح «{{title}}»: {{reason}}"
+    },
+    "TICKET_CLOSED": {
+      "title": "تم إغلاق البلاغ رقم {{ticketNumber}}",
+      "body": "تم إغلاق «{{title}}». شكرًا لك!"
+    },
+    "ASSIGNMENT_NEEDED": {
+      "title": "يلزم إسناد يدوي: البلاغ رقم {{ticketNumber}}",
+      "body": "لا يوجد فني متاح لـ «{{title}}» في {{location}}."
+    },
+    "TICKET_COMMENTED": {
+      "title": "تعليق جديد على البلاغ رقم {{ticketNumber}}",
+      "body": "{{author}}: {{comment}}"
+    }
+  },
+  "email": {
+    "greeting": "مرحبًا {{name}}،",
+    "viewTicket": "عرض البلاغ",
+    "footer": "تصلك هذه الرسالة من منصة صيانة الحرم الجامعي.",
+    "reportSubject": "{{name}} — تقرير الصيانة",
+    "reportBody": "تجدون مرفقًا تقرير الصيانة للفترة من {{from}} إلى {{to}}."
+  },
+  "label": {
+    "scanToReport": "امسح الرمز للإبلاغ عن مشكلة",
+    "room": "القاعة",
+    "building": "المبنى",
+    "floor": "الطابق"
+  },
+  "report": {
+    "title": "تقرير الصيانة",
+    "period": "الفترة",
+    "generatedAt": "تاريخ الإنشاء",
+    "total": "إجمالي البلاغات",
+    "open": "مفتوحة",
+    "resolved": "تم حلها خلال الفترة",
+    "slaCompliance": "الالتزام بمهلة الخدمة",
+    "avgResolution": "متوسط مدة الحل",
+    "avgRating": "متوسط التقييم",
+    "byStatus": "حسب الحالة",
+    "bySeverity": "حسب الخطورة",
+    "topTechnicians": "الفنيون",
+    "recurring": "المشكلات المتكررة",
+    "minutes": "دقيقة",
+    "columns": {
+      "number": "الرقم",
+      "title": "العنوان",
+      "status": "الحالة",
+      "severity": "الخطورة",
+      "category": "الفئة",
+      "campus": "الحرم",
+      "building": "المبنى",
+      "room": "القاعة",
+      "reporter": "المُبلِّغ",
+      "assignee": "الفني",
+      "createdAt": "تاريخ الإنشاء",
+      "resolvedAt": "تاريخ الحل",
+      "dueAt": "الموعد النهائي",
+      "breached": "تجاوز المهلة",
+      "count": "العدد",
+      "name": "الاسم",
+      "assigned": "المُسندة",
+      "resolvedCount": "المحلولة",
+      "rating": "التقييم"
+    },
+    "yes": "نعم",
+    "no": "لا"
+  }
+}
