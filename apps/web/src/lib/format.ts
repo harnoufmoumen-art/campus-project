@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatDate, formatNumber, pickTranslation, type Lang } from '@campus/i18n';
+import { formatDate, formatDigits, formatNumber, pickTranslation, type Lang } from '@campus/i18n';
 import type { TranslatableText } from '@campus/api-client';
 import { useAuth } from './auth';
 
@@ -42,9 +42,9 @@ export function useFormat() {
       pct: (n: number | null | undefined) => (n === null || n === undefined ? '—' : num(n / 100, { style: 'percent', maximumFractionDigits: 1 })),
       dateTime: (d: string | Date | null | undefined) =>
         d ? formatDate(toDate(d), { lang, digitStyle, calendar }) : '—',
-      date: (d: string | Date | null | undefined) => (d ? dateOnly.format(toDate(d)) : '—'),
-      dayMonth: (d: string | Date) => dayMonth.format(toDate(d)),
-      time: (d: string | Date) => time.format(toDate(d)),
+      date: (d: string | Date | null | undefined) => (d ? formatDigits(dateOnly.format(toDate(d)), digitStyle) : '—'),
+      dayMonth: (d: string | Date) => formatDigits(dayMonth.format(toDate(d)), digitStyle),
+      time: (d: string | Date) => formatDigits(time.format(toDate(d)), digitStyle),
       duration,
       minutes: (m: number | null | undefined) => (m === null || m === undefined ? '—' : duration(m * 60_000)),
       tr: (v: TranslatableText | Record<string, string> | null | undefined) => pickTranslation(v as Record<Lang, string>, lang),

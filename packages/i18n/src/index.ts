@@ -27,7 +27,8 @@ export const mobileMessages: Record<Lang, MobileMessages> = { ar: mobileAr, fr: 
 /** Format a number honouring the user's digit style (Western vs Arabic-Indic). */
 export function formatNumber(value: number, lang: Lang, digitStyle: 'LATN' | 'ARAB' = 'LATN', opts?: Intl.NumberFormatOptions): string {
   const locale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr-FR' : 'en-GB';
-  return new Intl.NumberFormat(`${locale}-u-nu-${digitStyle === 'ARAB' ? 'arab' : 'latn'}`, opts).format(value);
+  // Post-process: some engines (Hermes/Android ICU) ignore the -u-nu- extension for "ar".
+  return formatDigits(new Intl.NumberFormat(`${locale}-u-nu-${digitStyle === 'ARAB' ? 'arab' : 'latn'}`, opts).format(value), digitStyle);
 }
 
 export const isRtl = (lang: Lang) => RTL_LANGUAGES.includes(lang);
@@ -127,9 +128,25 @@ export function normalizeArabic(input: string | null | undefined): string {
 
 const ARABIC_INDIC = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
-/** Render ASCII digits in the user's preferred digit style. */
+/**
+ * Force a string into the user's digit style, in BOTH directions:
+ *  - ARAB: 0-9 → ٠-٩ (and "." / "," inside numbers → ٫ / ٬)
+ *  - LATN: ٠-٩ and Persian ۰-۹ → 0-9, ٫ → ".", ٬ → ","
+ * Always apply this after Intl formatting: engines that ignore `-u-nu-latn`
+ * for Arabic (e.g. Hermes on Android) would otherwise force Eastern digits.
+ */
 export function formatDigits(text: string, style: 'LATN' | 'ARAB'): string {
-  return style === 'ARAB' ? text.replace(/[0-9]/g, (d) => ARABIC_INDIC[Number(d)]) : text;
+  if (style === 'ARAB') {
+    return text
+      .replace(/(\d)\.(?=\d)/g, '$1٫')
+      .replace(/(\d),(?=\d)/g, '$1٬')
+      .replace(/[0-9]/g, (d) => ARABIC_INDIC[Number(d)]);
+  }
+  return text
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/٫/g, '.')
+    .replace(/٬/g, ',');
 }
 
 /** Format a date for a user, honoring language, digit style and calendar preference. */
@@ -140,9 +157,10 @@ export function formatDate(
   const locale = opts.lang === 'ar' ? 'ar-DZ' : opts.lang === 'fr' ? 'fr-FR' : 'en-GB';
   const calendar = opts.calendar === 'HIJRI' ? 'islamic-umalqura' : 'gregory';
   const numberingSystem = opts.digitStyle === 'ARAB' ? 'arab' : 'latn';
-  return new Intl.DateTimeFormat(`${locale}-u-ca-${calendar}-nu-${numberingSystem}`, {
+  const out = new Intl.DateTimeFormat(`${locale}-u-ca-${calendar}-nu-${numberingSystem}`, {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: opts.timeZone,
   }).format(date);
+  return formatDigits(out, opts.digitStyle ?? 'LATN');
 }

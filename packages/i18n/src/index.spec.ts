@@ -1,4 +1,4 @@
-import { formatDigits, messages, normalizeArabic, resolveLanguage, translate, webMessages, mobileMessages } from './index';
+import { formatDate, formatDigits, formatNumber, messages, normalizeArabic, resolveLanguage, translate, webMessages, mobileMessages } from './index';
 
 describe('normalizeArabic', () => {
   it('unifies alef forms', () => {
@@ -50,5 +50,28 @@ describe('translate', () => {
 describe('formatDigits', () => {
   it('renders Arabic-Indic digits', () => {
     expect(formatDigits('Ticket 42', 'ARAB')).toBe('Ticket ٤٢');
+    expect(formatDigits('1,234.5', 'ARAB')).toBe('١٬٢٣٤٫٥');
+  });
+  it('converts Eastern Arabic (and Persian) digits back to Western', () => {
+    // What Hermes/Android returns for "ar" even when asked for -u-nu-latn
+    expect(formatDigits('٢٣ نوفمبر ٢٠٢٦، ١٠:٣٠', 'LATN')).toBe('23 نوفمبر 2026، 10:30');
+    expect(formatDigits('١٬٢٣٤٫٥', 'LATN')).toBe('1,234.5');
+    expect(formatDigits('۱۲۳', 'LATN')).toBe('123');
+  });
+  it('is idempotent', () => {
+    expect(formatDigits(formatDigits('42', 'ARAB'), 'ARAB')).toBe('٤٢');
+    expect(formatDigits(formatDigits('٤٢', 'LATN'), 'LATN')).toBe('42');
+  });
+});
+
+describe('formatNumber / formatDate honour the digit style in Arabic', () => {
+  const d = new Date('2026-11-23T10:30:00Z');
+  it('Western digits in Arabic', () => {
+    expect(formatNumber(1234, 'ar', 'LATN')).toMatch(/^[0-9.,  ٬]+$/);
+    expect(formatDate(d, { lang: 'ar', digitStyle: 'LATN', timeZone: 'UTC' })).not.toMatch(/[٠-٩]/);
+  });
+  it('Eastern digits in Arabic', () => {
+    expect(formatNumber(1234, 'ar', 'ARAB')).toMatch(/[٠-٩]/);
+    expect(formatDate(d, { lang: 'ar', digitStyle: 'ARAB', timeZone: 'UTC' })).not.toMatch(/[0-9]/);
   });
 });
