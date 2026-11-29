@@ -52,7 +52,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           {
             action: 'VIEW',
             autoVerify: false,
-            data: [{ scheme: 'https', host: new URL(process.env.EXPO_PUBLIC_WEB_URL).host, pathPrefix: '/r/' }],
+            data: [{ scheme: 'https', host: new URL(process.env.EXPO_PUBLIC_WEB_URL).hostname, pathPrefix: '/r/' }],
             category: ['BROWSABLE', 'DEFAULT'],
           },
         ]
@@ -77,6 +77,21 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-location', { locationWhenInUsePermission: 'Campus Fix stamps photos with their location so technicians find the problem.' }],
     ['expo-notifications', { icon: './assets/notification-icon.png', color: '#11399A' }],
     ['expo-splash-screen', { image: './assets/splash.png', backgroundColor: '#11399A', imageWidth: 200 }],
+    [
+      'expo-build-properties',
+      {
+        android: {
+          // Release builds: R8 minification + unused-resource removal (smaller download).
+          enableProguardInReleaseBuilds: true,
+          enableShrinkResourcesInReleaseBuilds: true,
+          // Dev/preview talk to a local API over plain http://; production must use HTTPS.
+          usesCleartextTraffic: VARIANT !== 'production',
+        },
+      },
+    ],
+    // Directly-installed test APKs: 64-bit ARM only (~60 % smaller). Production AABs keep
+    // every ABI because Google Play already serves each phone only its own.
+    ...(VARIANT === 'preview' ? [['./plugins/with-android-abis', { abis: ['arm64-v8a'] }] as [string, object]] : []),
   ],
   experiments: { typedRoutes: true, tsconfigPaths: true },
   updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },

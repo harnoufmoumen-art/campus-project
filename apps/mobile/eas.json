@@ -1,41 +1,67 @@
 {
-  "cli": { "version": ">= 13.2.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 13.2.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "base": {
       "node": "20.18.0",
-      "env": { "EXPO_PUBLIC_WEB_URL": "https://maintenance.example.edu" }
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://maintenance.example.edu"
+      }
     },
     "development": {
       "extends": "base",
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
-      "env": { "APP_VARIANT": "development" },
-      "android": { "buildType": "apk" },
-      "ios": { "simulator": false }
+      "env": {
+        "APP_VARIANT": "development"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": false
+      }
     },
     "development-simulator": {
       "extends": "development",
-      "ios": { "simulator": true }
+      "ios": {
+        "simulator": true
+      }
     },
     "preview": {
       "extends": "base",
       "distribution": "internal",
       "channel": "preview",
-      "env": { "APP_VARIANT": "preview", "EXPO_PUBLIC_API_URL": "https://api-staging.example.edu" },
-      "android": { "buildType": "apk" }
+      "env": {
+        "APP_VARIANT": "preview",
+        "EXPO_PUBLIC_API_URL": "http://192.168.1.5:3000",
+        "EXPO_PUBLIC_WEB_URL": "http://192.168.1.5:3001"
+      },
+      "android": {
+        "buildType": "apk"
+      }
     },
     "production": {
       "extends": "base",
       "channel": "production",
       "autoIncrement": true,
-      "env": { "APP_VARIANT": "production", "EXPO_PUBLIC_API_URL": "https://api.example.edu" },
-      "android": { "buildType": "app-bundle" }
+      "env": {
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_API_URL": "https://api.example.edu"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
     }
   },
   "submit": {
     "production": {
-      "android": { "track": "internal" },
+      "android": {
+        "track": "internal"
+      },
       "ios": {}
     }
   }
