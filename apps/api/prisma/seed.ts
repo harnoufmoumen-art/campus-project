@@ -12,6 +12,11 @@ const qr = () => `R${randomBytes(8).toString('base64url').replace(/[-_]/g, 'x').
 const tr = (ar: string, fr: string, en: string) => ({ ar, fr, en });
 
 async function main() {
+  // Hosted deploys run the seed on every start: only seed a fresh, empty database there.
+  if (process.env.SEED_ONLY_IF_EMPTY === 'true' && (await prisma.tenant.count()) > 0) {
+    console.log('Seed skipped: database already has data.');
+    return;
+  }
   // Idempotent: wipe the demo tenant (cascades to every tenant-scoped row) and rebuild it.
   await prisma.tenant.deleteMany({ where: { slug: TENANT_SLUG } });
 

@@ -37,8 +37,8 @@
       "channel": "preview",
       "env": {
         "APP_VARIANT": "preview",
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.5:3000",
-        "EXPO_PUBLIC_WEB_URL": "http://192.168.1.5:3001"
+        "EXPO_PUBLIC_API_URL": "https://rasid-campus-api.onrender.com",
+        "EXPO_PUBLIC_WEB_URL": "https://rasid-campus-web.onrender.com"
       },
       "android": {
         "buildType": "apk"

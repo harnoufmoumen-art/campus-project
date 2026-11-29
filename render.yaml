@@ -1,0 +1,72 @@
+# Render Blueprint: free online test deployment (dashboard + API + Postgres + Redis).
+# Photos go to an S3-compatible bucket (Supabase Storage) — fill the S3_* values when Render asks.
+# Free web services sleep after ~15 min idle; the first request then takes ~1 minute.
+services:
+  - type: web
+    name: rasid-campus-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rasid-campus-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: rasid-campus-redis
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://rasid-campus-web.onrender.com
+      - key: PUBLIC_WEB_URL
+        value: https://rasid-campus-web.onrender.com
+      # Load the demo accounts once, on the first start only (never wipes existing data).
+      - key: SEED_ONLY_IF_EMPTY
+        value: "true"
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET
+        value: campus-media
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: SMS_DRIVER
+        value: log
+
+  - type: web
+    name: rasid-campus-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npx turbo run build --filter=@campus/web...
+    startCommand: cd apps/web && npx next start -p $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_URL
+        value: https://rasid-campus-api.onrender.com
+
+  - type: keyvalue
+    name: rasid-campus-redis
+    plan: free
+    region: frankfurt
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+databases:
+  - name: rasid-campus-db
+    plan: free
+    region: frankfurt

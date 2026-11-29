@@ -15,4 +15,5 @@ COPY --from=build /repo /repo
 WORKDIR /repo/apps/api
 EXPOSE 3000
 # Apply migrations (or push the schema on a fresh checkout without migrations), then start.
-CMD ["sh", "-c", "if [ -d prisma/migrations ]; then npx prisma migrate deploy; else npx prisma db push --skip-generate; fi && node dist/main.js"]
+# SEED_ONLY_IF_EMPTY=true (hosted test deploys) loads the demo accounts into an empty database.
+CMD ["sh", "-c", "if [ -d prisma/migrations ]; then npx prisma migrate deploy; else npx prisma db push --skip-generate; fi && if [ \"$SEED_ONLY_IF_EMPTY\" = \"true\" ]; then npx tsx prisma/seed.ts; fi && node dist/main.js"]

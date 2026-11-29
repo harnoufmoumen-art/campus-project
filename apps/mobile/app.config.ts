@@ -81,9 +81,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-build-properties',
       {
         android: {
-          // Release builds: R8 minification + unused-resource removal (smaller download).
-          enableProguardInReleaseBuilds: true,
-          enableShrinkResourcesInReleaseBuilds: true,
+          // R8 minification disabled: it stripped classes needed at startup (preview APK crashed on launch).
+          enableProguardInReleaseBuilds: false,
+          enableShrinkResourcesInReleaseBuilds: false,
           // Dev/preview talk to a local API over plain http://; production must use HTTPS.
           usesCleartextTraffic: VARIANT !== 'production',
         },
