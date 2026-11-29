@@ -1,3 +1,5 @@
+// Test builds: show fatal JS errors on screen instead of closing (must be the first import).
+import '@/lib/crash-guard';
 // Polyfills first: RN's URL/URLSearchParams are incomplete (used by the shared API client).
 import 'react-native-url-polyfill/auto';
 import 'react-native-gesture-handler';
@@ -25,6 +27,9 @@ import { listenForNotificationTaps } from '@/lib/notifications';
 import { OutboxProvider } from '@/lib/outbox/provider';
 import { useRealtime } from '@/lib/realtime';
 import { ThemeProvider, useTheme } from '@/lib/theme';
+
+// A screen that throws while rendering shows an error page with "Retry" instead of closing the app.
+export { ErrorBoundary } from 'expo-router';
 
 void SplashScreen.preventAutoHideAsync();
 

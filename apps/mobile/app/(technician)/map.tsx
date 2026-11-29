@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, Platform, View } from 'react-native';
+import Constants from 'expo-constants';
 import MapView, { Callout, Marker } from 'react-native-maps';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -12,6 +13,8 @@ import { useBuildings } from '@/lib/locations';
 import { openInMaps } from '@/lib/maps';
 import { sortTasks } from '@/lib/tickets';
 import { useTheme } from '@/lib/theme';
+
+const HAS_MAP = Platform.OS !== 'android' || !!Constants.expoConfig?.android?.config?.googleMaps?.apiKey;
 
 /**
  * Map / Locations: buildings that have open tasks, as map markers (when the building has
@@ -47,7 +50,8 @@ export default function TasksMap() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {region ? (
+      {/* Android's Google Maps SDK crashes the app without an API key: show the list only. */}
+      {region && HAS_MAP ? (
         <MapView style={{ height: 280 }} initialRegion={region} showsUserLocation>
           {withCoords.map((g) => (
             <Marker key={g.building.id} coordinate={{ latitude: g.building.lat!, longitude: g.building.lng! }} pinColor={g.tasks.some((x) => x.severity === 'CRITICAL') ? 'red' : 'orange'}>

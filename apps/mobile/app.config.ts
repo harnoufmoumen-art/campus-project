@@ -89,9 +89,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         },
       },
     ],
-    // Directly-installed test APKs: 64-bit ARM only (~60 % smaller). Production AABs keep
-    // every ABI because Google Play already serves each phone only its own.
-    ...(VARIANT === 'preview' ? [['./plugins/with-android-abis', { abis: ['arm64-v8a'] }] as [string, object]] : []),
+    // Directly-installed test APKs: ARM only (no emulator x86 libs). 32-bit ARM is kept:
+    // many phones run 32-bit Android and refuse an arm64-only APK ("App not installed").
+    // Production AABs keep every ABI because Google Play serves each phone only its own.
+    ...(VARIANT === 'preview' ? [['./plugins/with-android-abis', { abis: ['armeabi-v7a', 'arm64-v8a'] }] as [string, object]] : []),
   ],
   experiments: { typedRoutes: true, tsconfigPaths: true },
   updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
@@ -99,6 +100,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     // Lets React Native honour I18nManager.forceRTL on both platforms.
     supportsRTL: true,
+    variant: VARIANT,
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000',
     webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3001',
     eas: { projectId: EAS_PROJECT_ID },
