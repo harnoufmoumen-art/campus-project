@@ -96,7 +96,14 @@ function Users() {
                   <TD>{tlang(u.preferredLanguage)}</TD>
                   <TD>{u.isActive ? <Badge className="bg-status-closed/15 text-status-closed-fg">{tc('active')}</Badge> : <Badge>{tc('inactive')}</Badge>}</TD>
                   <TD className="whitespace-nowrap text-end">
-                    <Button variant="ghost" size="icon" aria-label={tc('edit')} onClick={() => setEdit({ ...u, id: u.id })}>
+                    <Button variant="ghost" size="icon" aria-label={tc('edit')} onClick={() => setEdit({
+                        ...u,
+                        id: u.id,
+                        phone: u.phone ?? undefined,
+                        teamId: u.teamId ?? undefined,
+                        campusId: u.campusId ?? undefined,
+                        primaryBuildingId: u.primaryBuildingId ?? undefined,
+                      })}>
                       <Pencil aria-hidden />
                     </Button>
                     {u.isActive ? (

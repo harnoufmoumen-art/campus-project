@@ -299,6 +299,7 @@ export interface TicketSummaryDto {
 export interface TicketCommentDto {
   id: string;
   authorId: string;
+  author: { id: string; fullName: string };
   body: string;
   isInternal: boolean;
   createdAt: ISODateString;

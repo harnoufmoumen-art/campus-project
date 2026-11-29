@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    const t = tokenStore.get();
+    const t = await tokenStore.get();
     try {
       await api.auth.logout(t?.refreshToken);
     } catch {

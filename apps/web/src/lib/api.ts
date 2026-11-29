@@ -11,7 +11,8 @@ const TENANT_OVERRIDE_KEY = 'cm.tenantOverride';
  * Tokens live in localStorage (simple SPA model). For stricter XSS posture, move them
  * behind a Next.js route-handler BFF with httpOnly cookies — the client API stays the same.
  */
-export const tokenStore: TokenStore = {
+// `satisfies` keeps get() typed as synchronous (localStorage), unlike the async-capable TokenStore.
+export const tokenStore = {
   get() {
     if (typeof window === 'undefined') return null;
     try {
@@ -20,12 +21,12 @@ export const tokenStore: TokenStore = {
       return null;
     }
   },
-  set(tokens) {
+  set(tokens: TokenPair | null) {
     if (typeof window === 'undefined') return;
     if (tokens) localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens));
     else localStorage.removeItem(TOKENS_KEY);
   },
-};
+} satisfies TokenStore;
 
 export const tenantOverride = {
   get: (): { id: string; name: string } | null => {

@@ -7,6 +7,7 @@ services:
     runtime: docker
     plan: free
     region: frankfurt
+    # Light node:22-slim image (see the Dockerfile). PDF export is unavailable here.
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
@@ -51,7 +52,7 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: npm ci && npx turbo run build --filter=@campus/web...
+    buildCommand: npm ci --include=dev && npx turbo run build --filter=@campus/web...
     startCommand: cd apps/web && npx next start -p $PORT
     envVars:
       - key: NODE_VERSION
