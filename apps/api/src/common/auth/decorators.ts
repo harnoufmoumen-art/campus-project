@@ -11,8 +11,20 @@ export const Public = () => SetMetadata(IS_PUBLIC, true);
 export const Roles = (...roles: RoleName[]) => SetMetadata(ROLES, roles);
 
 /** Common role sets. */
-export const STAFF: RoleName[] = ['SUPERVISOR', 'ADMIN'];
+export const STAFF: RoleName[] = ['SUPERVISOR', 'MANAGER', 'ADMIN'];
 export const ADMINS: RoleName[] = ['ADMIN'];
+
+/**
+ * MANAGER is the all-in-one operator: it may do whatever a REPORTER, TECHNICIAN or
+ * SUPERVISOR may do (report, assign, work on tasks). Admin-only areas stay closed to it.
+ */
+export const MANAGER_ACTS_AS: readonly RoleName[] = ['REPORTER', 'TECHNICIAN', 'SUPERVISOR'];
+
+/** True when `role` satisfies a list of allowed roles (SUPER_ADMIN always does). */
+export function roleAllows(role: RoleName, allowed: readonly (RoleName | 'system')[]): boolean {
+  if (role === 'SUPER_ADMIN' || allowed.includes(role)) return true;
+  return role === 'MANAGER' && MANAGER_ACTS_AS.some((r) => allowed.includes(r));
+}
 
 /** Claims carried by the access token. */
 export interface JwtPayload {

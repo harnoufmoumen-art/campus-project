@@ -40,7 +40,8 @@
     "notifications": "Notifications",
     "profile": "Profil",
     "tasks": "Mes tâches",
-    "map": "Lieux"
+    "map": "Lieux",
+    "report": "Signaler"
   },
   "home": {
     "greeting": "Bonjour {{name}}",

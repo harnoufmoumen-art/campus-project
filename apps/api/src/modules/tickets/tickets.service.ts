@@ -3,7 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Prisma, RoleName, Severity, Ticket, TicketStatus } from '@prisma/client';
 import { normalizeArabic, type Lang } from '@campus/i18n';
 import { AuditService } from '../../common/audit/audit.service';
-import { AuthUser } from '../../common/auth/decorators';
+import { AuthUser, roleAllows } from '../../common/auth/decorators';
 import { RequestCtx } from '../../common/context/request-context';
 import { AppException, Errors } from '../../common/errors/app.exception';
 import { pageArgs, paginated } from '../../common/http/pagination';
@@ -25,7 +25,9 @@ import {
   VerifyTicketDto,
 } from './tickets.dto';
 
-const STAFF_ROLES: RoleName[] = ['SUPERVISOR', 'ADMIN', 'SUPER_ADMIN'];
+const STAFF_ROLES: RoleName[] = ['SUPERVISOR', 'MANAGER', 'ADMIN', 'SUPER_ADMIN'];
+/** Roles a ticket can be assigned to (managers can take on work themselves). */
+const ASSIGNABLE_ROLES: RoleName[] = ['TECHNICIAN', 'MANAGER'];
 const isStaff = (u: AuthUser) => STAFF_ROLES.includes(u.role);
 
 const DETAIL_INCLUDE = {
@@ -281,7 +283,7 @@ export class TicketsService {
   async assign(user: AuthUser, id: string, dto: AssignTicketDto) {
     this.requireRole(user, 'assign');
     const ticket = await this.load(id);
-    const tech = await this.db.user.findFirst({ where: { id: dto.technicianId, isActive: true, role: { name: 'TECHNICIAN' } } });
+    const tech = await this.db.user.findFirst({ where: { id: dto.technicianId, isActive: true, role: { name: { in: ASSIGNABLE_ROLES } } } });
     if (!tech) throw Errors.technicianNotEligible();
     await this.applyAssignment(ticket, tech.id, user, 'MANUAL', dto.note);
     return this.get(user, id);
@@ -642,8 +644,7 @@ export class TicketsService {
   }
 
   private requireRole(user: AuthUser, action: TicketAction) {
-    if (user.role === 'SUPER_ADMIN') return;
-    if (!ACTION_ROLES[action].includes(user.role)) throw Errors.forbidden();
+    if (!roleAllows(user.role, ACTION_ROLES[action])) throw Errors.forbidden();
   }
 
   private requireAssignee(user: AuthUser, ticket: Ticket) {

@@ -18,7 +18,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/format';
 
-const ROLES: Role[] = ['REPORTER', 'TECHNICIAN', 'SUPERVISOR', 'ADMIN', 'SUPER_ADMIN'];
+const ROLES: Role[] = ['REPORTER', 'TECHNICIAN', 'SUPERVISOR', 'MANAGER', 'ADMIN', 'SUPER_ADMIN'];
 type Draft = Partial<CreateUserRequest> & { id?: string; isActive?: boolean };
 
 export default function UsersPage() {

@@ -6,7 +6,9 @@ import { api, onSessionExpired, tokenStore } from './api';
 import { changeLanguage } from './i18n';
 import { registerForPush, unregisterPush } from './notifications';
 
-export type MobileRole = 'REPORTER' | 'TECHNICIAN';
+/** MANAGER (all-in-one) gets the technician tabs plus a Report tab. */
+export type MobileRole = 'REPORTER' | 'TECHNICIAN' | 'MANAGER';
+const MOBILE_ROLES: readonly string[] = ['REPORTER', 'TECHNICIAN', 'MANAGER'];
 
 interface AuthState {
   /** undefined = loading, null = signed out */
@@ -38,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // (Re)register the Expo push token whenever a mobile user is signed in.
   useEffect(() => {
-    if (me.data && (me.data.role === 'REPORTER' || me.data.role === 'TECHNICIAN')) void registerForPush();
+    if (me.data && MOBILE_ROLES.includes(me.data.role)) void registerForPush();
   }, [me.data]);
 
   const login = useCallback(
@@ -67,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [qc]);
 
   const user = me.isLoading ? undefined : (me.data ?? null);
-  const role: MobileRole | null = user?.role === 'REPORTER' || user?.role === 'TECHNICIAN' ? user.role : null;
+  const role: MobileRole | null = user && MOBILE_ROLES.includes(user.role) ? (user.role as MobileRole) : null;
 
   const value = useMemo<AuthState>(() => ({ user, role, login, logout, refresh: () => me.refetch() }), [user, role, login, logout, me]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

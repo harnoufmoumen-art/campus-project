@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import type { Severity } from '@campus/api-client';
 import { fromLocal, MediaStrip } from '@/components/media';
 import { Button, Card, Input, Row, Section, Text, isolate } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
 import { useDrafts } from '@/lib/drafts';
 import { useFormat } from '@/lib/format';
 import { currentLang } from '@/lib/i18n';
@@ -20,6 +21,7 @@ export default function ReportDetails() {
   const { t } = useTranslation();
   const f = useFormat();
   const { colors, severity: sevColor } = useTheme();
+  const { role } = useAuth();
   const { report, setReport, resetReport } = useDrafts();
   const { enqueue, online } = useOutbox();
   const categories = useCategories();
@@ -46,7 +48,9 @@ export default function ReportDetails() {
       resetReport(); // files now belong to the outbox item
       Alert.alert(online ? t('report.sent') : t('report.queued'));
       router.dismissAll();
-      router.replace('/reports');
+      // Managers report from their own Report tab; reporters land on My reports.
+      // (cast: the generated typed-routes list only refreshes when the dev server runs)
+      router.replace(role === 'MANAGER' ? ('/report' as Href) : '/reports');
     } finally {
       setSubmitting(false);
     }

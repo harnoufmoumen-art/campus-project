@@ -21,7 +21,8 @@ export default function Home() {
   const { t } = useTranslation();
   const f = useFormat();
   const { colors } = useTheme();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
+  const isManager = role === 'MANAGER';
   const { resetReport } = useDrafts();
   const { items } = useOutbox();
   const mine = useQuery({ queryKey: ['tickets', 'mine', 'recent'], queryFn: () => api.tickets.mine({ pageSize: 5, sort: '-createdAt' }) });
@@ -76,7 +77,8 @@ export default function Home() {
         </Text>
       </Pressable>
 
-      {toVerify.data?.items.length ? (
+      {/* Managers see this screen as their Report tab; the full reports list lives in the reporter tabs only. */}
+      {!isManager && toVerify.data?.items.length ? (
         <Card onPress={() => router.push({ pathname: '/reports', params: { filter: 'toVerify' } })} style={{ borderColor: colors.success, backgroundColor: `${colors.success}14` }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Row>
@@ -90,7 +92,10 @@ export default function Home() {
         </Card>
       ) : null}
 
-      <Section title={t('home.recent')} right={<Text color={colors.primary} onPress={() => router.push('/reports')}>{t('common.seeAll')}</Text>}>
+      <Section
+        title={t('home.recent')}
+        right={isManager ? undefined : <Text color={colors.primary} onPress={() => router.push('/reports')}>{t('common.seeAll')}</Text>}
+      >
         {queued.map((q) =>
           q.op.kind === 'createTicket' ? (
             <Card key={q.id} style={{ borderStyle: 'dashed' }}>

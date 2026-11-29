@@ -59,7 +59,7 @@ export class RealtimeGateway implements OnGatewayConnection {
     const allowed = await RequestCtx.asTenant(u.tenantId, async () => {
       const t = await this.prisma.db.ticket.findUnique({ where: { id: body.ticketId }, select: { reporterId: true, assigneeId: true } });
       if (!t) return false;
-      if (['SUPERVISOR', 'ADMIN', 'SUPER_ADMIN'].includes(u.role)) return true;
+      if (['SUPERVISOR', 'MANAGER', 'ADMIN', 'SUPER_ADMIN'].includes(u.role)) return true;
       return t.reporterId === u.id || t.assigneeId === u.id;
     });
     if (allowed) await socket.join(rooms.ticket(u.tenantId, body.ticketId));

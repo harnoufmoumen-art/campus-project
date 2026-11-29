@@ -19,7 +19,7 @@ export default function RoomLink() {
   useEffect(() => {
     void (async () => {
       const parsed = code ? parseRoomQr(code) : null;
-      if (role !== 'REPORTER' || !parsed) return router.replace('/');
+      if ((role !== 'REPORTER' && role !== 'MANAGER') || !parsed) return router.replace('/');
       resetReport();
       const room = await resolveRoom(parsed);
       if (room) {

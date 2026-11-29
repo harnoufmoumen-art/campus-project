@@ -33,6 +33,7 @@ export class RealtimeListener {
         p.event === TicketEvents.created ? 'ticket.created' : p.event === TicketEvents.commented ? 'ticket.commented' : 'ticket.updated';
       const targets = [
         rooms.role(p.tenantId, 'SUPERVISOR'),
+        rooms.role(p.tenantId, 'MANAGER'),
         rooms.role(p.tenantId, 'ADMIN'),
         rooms.ticket(p.tenantId, t.id),
         rooms.user(p.tenantId, t.assigneeId ?? '-'),

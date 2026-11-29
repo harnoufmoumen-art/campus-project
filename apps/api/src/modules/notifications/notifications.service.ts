@@ -169,7 +169,7 @@ export class NotificationsService {
     if (roles.includes('REPORTER') && !(p.event === TicketEvents.commented && p.isInternalComment)) add(ticket.reporter);
     if (roles.includes('ASSIGNEE')) add(ticket.assignee);
     const staffRoles = [
-      ...(roles.includes('SUPERVISORS') ? (['SUPERVISOR'] as const) : []),
+      ...(roles.includes('SUPERVISORS') ? (['SUPERVISOR', 'MANAGER'] as const) : []),
       ...(roles.includes('ADMINS') ? (['ADMIN'] as const) : []),
     ];
     if (staffRoles.length) {

@@ -16,7 +16,9 @@ interface AuthState {
   refetch: () => void;
 }
 
-const STAFF: Role[] = ['SUPERVISOR', 'ADMIN', 'SUPER_ADMIN'];
+const STAFF: Role[] = ['SUPERVISOR', 'MANAGER', 'ADMIN', 'SUPER_ADMIN'];
+/** MANAGER (all-in-one operator) passes wherever a reporter, technician or supervisor does — same rule as the API. */
+const MANAGER_ACTS_AS: Role[] = ['REPORTER', 'TECHNICIAN', 'SUPERVISOR'];
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -60,7 +62,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       isStaff: !!user && STAFF.includes(user.role),
-      hasRole: (...roles) => !!user && (user.role === 'SUPER_ADMIN' || roles.includes(user.role)),
+      hasRole: (...roles) =>
+        !!user &&
+        (user.role === 'SUPER_ADMIN' ||
+          roles.includes(user.role) ||
+          (user.role === 'MANAGER' && MANAGER_ACTS_AS.some((r) => roles.includes(r)))),
       login,
       logout,
       refetch: () => void me.refetch(),

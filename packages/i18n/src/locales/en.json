@@ -24,6 +24,7 @@
     "REPORTER": "Reporter",
     "TECHNICIAN": "Technician",
     "SUPERVISOR": "Supervisor",
+    "MANAGER": "Manager",
     "ADMIN": "Administrator",
     "SUPER_ADMIN": "Super administrator"
   },

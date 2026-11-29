@@ -13,7 +13,7 @@ export default function Index() {
   if (user === undefined) return <Loading />;
   if (!user) return <Redirect href="/login" />;
   if (role === 'REPORTER') return <Redirect href="/home" />;
-  if (role === 'TECHNICIAN') return <Redirect href="/tasks" />;
+  if (role === 'TECHNICIAN' || role === 'MANAGER') return <Redirect href="/tasks" />;
   // Supervisors/admins use the web dashboard.
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center', padding: 24, gap: 16 }}>

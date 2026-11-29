@@ -40,7 +40,8 @@
     "notifications": "Notifications",
     "profile": "Profile",
     "tasks": "My tasks",
-    "map": "Locations"
+    "map": "Locations",
+    "report": "Report"
   },
   "home": {
     "greeting": "Hello {{name}}",

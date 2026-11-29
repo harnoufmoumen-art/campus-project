@@ -5,7 +5,7 @@ import type { RoleName } from '@prisma/client';
 import type { Request } from 'express';
 import { RequestCtx } from '../context/request-context';
 import { Errors } from '../errors/app.exception';
-import { AuthUser, IS_PUBLIC, JwtPayload, ROLES } from './decorators';
+import { AuthUser, IS_PUBLIC, JwtPayload, ROLES, roleAllows } from './decorators';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -64,7 +64,7 @@ export class RolesGuard implements CanActivate {
     if (!roles?.length) return true;
     const user = context.switchToHttp().getRequest().user as AuthUser | undefined;
     if (!user) throw Errors.unauthorized();
-    if (user.role === 'SUPER_ADMIN' || roles.includes(user.role)) return true;
+    if (roleAllows(user.role, roles)) return true;
     throw Errors.forbidden();
   }
 }

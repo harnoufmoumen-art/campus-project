@@ -24,6 +24,7 @@
     "REPORTER": "Déclarant",
     "TECHNICIAN": "Technicien",
     "SUPERVISOR": "Superviseur",
+    "MANAGER": "Gestionnaire",
     "ADMIN": "Administrateur",
     "SUPER_ADMIN": "Super administrateur"
   },

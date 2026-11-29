@@ -22,7 +22,7 @@ export type TicketStatus = keyof typeof TicketStatus;
 export const Severity = strEnum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as const);
 export type Severity = keyof typeof Severity;
 
-export const Role = strEnum(['REPORTER', 'TECHNICIAN', 'SUPERVISOR', 'ADMIN', 'SUPER_ADMIN'] as const);
+export const Role = strEnum(['REPORTER', 'TECHNICIAN', 'SUPERVISOR', 'MANAGER', 'ADMIN', 'SUPER_ADMIN'] as const);
 export type Role = keyof typeof Role;
 
 export const Language = strEnum(['ar', 'fr', 'en'] as const);

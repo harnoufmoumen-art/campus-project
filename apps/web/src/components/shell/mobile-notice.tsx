@@ -48,7 +48,8 @@ export function MobileNotice({ reason }: { reason?: string }) {
   );
 }
 
-function QuickReport() {
+/** Report form (title, category, room, one photo). Also used by staff on desktop via "New report". */
+export function QuickReport({ onCreated }: { onCreated?: (ticketId: string) => void }) {
   const t = useTranslations('mobile');
   const tc = useTranslations('common');
   const f = useFormat();
@@ -80,6 +81,7 @@ function QuickReport() {
       setTitle('');
       setDescription('');
       setFile(null);
+      onCreated?.(ticket.id);
     },
   });
 

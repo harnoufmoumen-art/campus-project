@@ -11,10 +11,33 @@ export const DEMO_PASSWORD = 'Passw0rd!';
 const qr = () => `R${randomBytes(8).toString('base64url').replace(/[-_]/g, 'x').toUpperCase()}`;
 const tr = (ar: string, fr: string, en: string) => ({ ar, fr, en });
 
+const MANAGER_EMAIL = 'manager@campus.local';
+
+/** Adds the demo MANAGER account to an already-seeded demo tenant (hosted deploys seeded before the role existed). */
+async function ensureDemoManager() {
+  const tenant = await prisma.tenant.findUnique({ where: { slug: TENANT_SLUG } });
+  if (!tenant || (await prisma.user.findFirst({ where: { tenantId: tenant.id, email: MANAGER_EMAIL } }))) return;
+  const role =
+    (await prisma.role.findFirst({ where: { tenantId: tenant.id, name: 'MANAGER' } })) ??
+    (await prisma.role.create({ data: { tenantId: tenant.id, name: 'MANAGER' } }));
+  await prisma.user.create({
+    data: {
+      tenantId: tenant.id,
+      email: MANAGER_EMAIL,
+      fullName: 'Rania Meziane',
+      roleId: role.id,
+      preferredLanguage: 'fr',
+      passwordHash: await bcrypt.hash(DEMO_PASSWORD, 10),
+    },
+  });
+  console.log(`Added demo manager ${MANAGER_EMAIL}`);
+}
+
 async function main() {
   // Hosted deploys run the seed on every start: only seed a fresh, empty database there.
   if (process.env.SEED_ONLY_IF_EMPTY === 'true' && (await prisma.tenant.count()) > 0) {
     console.log('Seed skipped: database already has data.');
+    await ensureDemoManager();
     return;
   }
   // Idempotent: wipe the demo tenant (cascades to every tenant-scoped row) and rebuild it.
@@ -173,6 +196,7 @@ async function main() {
 
   await mkUser({ email: 'superadmin@campus.local', fullName: 'Super Admin', roleId: roles.SUPER_ADMIN.id, preferredLanguage: 'en' });
   await mkUser({ email: 'admin@campus.local', fullName: 'Amina Benali', roleId: roles.ADMIN.id, preferredLanguage: 'fr' });
+  await mkUser({ email: MANAGER_EMAIL, fullName: 'Rania Meziane', roleId: roles.MANAGER.id, preferredLanguage: 'fr' });
   const supervisor = await mkUser({
     email: 'supervisor@campus.local',
     fullName: 'Karim Haddad',
@@ -222,7 +246,7 @@ async function main() {
 
   console.log('\nSeed complete ✔');
   console.log(`Tenant: ${TENANT_SLUG}   Password for every demo user: ${DEMO_PASSWORD}`);
-  console.log('Users: superadmin@ admin@ supervisor@ tech.electric@ tech.plumbing@ tech.hvac@ reporter@ reporter.fr@ (campus.local)');
+  console.log('Users: superadmin@ admin@ manager@ supervisor@ tech.electric@ tech.plumbing@ tech.hvac@ reporter@ reporter.fr@ (campus.local)');
   console.log(`Sample room QR codes: ${rooms.slice(0, 3).map((r) => `${r.code}=${r.qrCode}`).join(', ')}\n`);
 }
 

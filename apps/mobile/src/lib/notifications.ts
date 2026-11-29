@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 import { api } from './api';
+import type { MobileRole } from './auth';
 
 const PUSH_TOKEN_KEY = 'cm.pushToken';
 
@@ -50,14 +51,14 @@ export async function unregisterPush(): Promise<string | null> {
 }
 
 /** Deep link: the API puts { ticketId } in the push data. Role decides the screen. */
-export function openFromNotification(data: unknown, role: 'REPORTER' | 'TECHNICIAN' | null) {
+export function openFromNotification(data: unknown, role: MobileRole | null) {
   const ticketId = (data as { ticketId?: string } | undefined)?.ticketId;
   if (!ticketId || !role) return;
-  router.push(role === 'TECHNICIAN' ? { pathname: '/task/[id]', params: { id: ticketId } } : { pathname: '/ticket/[id]', params: { id: ticketId } });
+  router.push(role === 'REPORTER' ? { pathname: '/ticket/[id]', params: { id: ticketId } } : { pathname: '/task/[id]', params: { id: ticketId } });
 }
 
 /** Wire tap handling (warm + cold start). Returns an unsubscribe function. */
-export function listenForNotificationTaps(getRole: () => 'REPORTER' | 'TECHNICIAN' | null) {
+export function listenForNotificationTaps(getRole: () => MobileRole | null) {
   void Notifications.getLastNotificationResponseAsync().then((r) => {
     if (r) openFromNotification(r.notification.request.content.data, getRole());
   });

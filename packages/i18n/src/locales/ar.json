@@ -24,6 +24,7 @@
     "REPORTER": "مُبلِّغ",
     "TECHNICIAN": "فني",
     "SUPERVISOR": "مشرف",
+    "MANAGER": "مدير العمليات",
     "ADMIN": "مسؤول",
     "SUPER_ADMIN": "مسؤول عام"
   },

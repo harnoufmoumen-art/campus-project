@@ -11,6 +11,8 @@ export interface TabDef {
   title: string;
   icon: keyof typeof Ionicons.glyphMap;
   badge?: 'notifications';
+  /** Keep the route but hide it from the tab bar (e.g. Report for technicians). */
+  hidden?: boolean;
 }
 
 /**
@@ -39,6 +41,7 @@ export function RoleTabs({ tabs }: { tabs: TabDef[] }) {
           name={tab.name}
           options={{
             title: tab.title,
+            href: tab.hidden ? null : undefined,
             tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} size={size} color={color} />,
             tabBarBadge: tab.badge === 'notifications' && unread.data?.count ? Math.min(unread.data.count, 99) : undefined,
           }}
