@@ -7,7 +7,7 @@ import { Camera, Smartphone } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/format';
-import { Bdi, Spinner } from '../common';
+import { Bdi, ErrorState, Spinner } from '../common';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Field, Input, Select, Textarea } from '../ui/form';
@@ -131,16 +131,20 @@ function QuickReport() {
               <Camera className="h-4 w-4" aria-hidden />
               <Bdi>{file ? file.name : t('photo')}</Bdi>
             </label>
+            {/* No `capture`: phones then offer camera AND gallery. No `required` either — on a
+                visually hidden input the browser blocks submit without showing why. */}
             <input
               id="qr-photo"
               type="file"
               accept="image/*"
-              capture="environment"
-              required
               className="sr-only"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                setFile(e.target.files?.[0] ?? null);
+                submit.reset();
+              }}
             />
           </Field>
+          {submit.isError ? <ErrorState error={submit.error} /> : null}
           <Button type="submit" disabled={submit.isPending}>
             {submit.isPending ? <Spinner /> : null}
             {submit.isPending ? t('uploading') : t('submit')}
