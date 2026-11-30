@@ -26,6 +26,8 @@ const toArray = ({ value }: { value: unknown }) =>
   value === undefined || value === '' ? undefined : Array.isArray(value) ? value : String(value).split(',');
 
 export class CreateTicketDto {
+  // Trim first so a title of only spaces counts as empty.
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)

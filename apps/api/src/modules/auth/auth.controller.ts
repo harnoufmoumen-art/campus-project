@@ -12,7 +12,9 @@ export class AuthController {
 
   /** Email/password login. Returns a 15-min access token and a 30-day rotating refresh token. */
   @Public()
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  // Per visitor IP (see ClientIpThrottlerGuard). 30/min leaves room for a class or a
+  // meeting signing in together on one campus Wi-Fi, while still stopping password guessing.
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Post('login')
   @HttpCode(200)
   login(@Body() dto: LoginDto) {

@@ -2,7 +2,8 @@ import { BullModule } from '@nestjs/bullmq';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ClientIpThrottlerGuard } from './common/http/client-ip-throttler.guard';
 import { AuditModule } from './common/audit/audit.service';
 import { JwtAuthGuard, RolesGuard } from './common/auth/guards';
 import { RequestContextMiddleware } from './common/context/request-context.middleware';
@@ -48,7 +49,8 @@ function redisConnection() {
     PdfModule,
     EventEmitterModule.forRoot(),
     BullModule.forRoot({ connection: redisConnection(), prefix: 'campus' }),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
+    // Per visitor IP; generous so a room of users on one campus Wi-Fi is never throttled.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 1000 }]),
     // features
     AuthModule,
     RealtimeModule,
@@ -66,7 +68,7 @@ function redisConnection() {
     // Order matters: authenticate → authorize → rate-limit.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: ClientIpThrottlerGuard },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_INTERCEPTOR, useClass: LocalizeInterceptor },
   ],
