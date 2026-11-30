@@ -62,6 +62,7 @@
     "ratingNotAllowed": "Only the reporter can rate a closed or resolved ticket.",
     "ratingExists": "This ticket has already been rated.",
     "technicianNotEligible": "The selected user is not an active technician.",
+    "noEligibleTechnician": "No technician has the skill for this category at this location.",
     "emailTaken": "This email is already in use.",
     "qrNotFound": "No room matches this QR code.",
     "notAssignee": "Only the assigned technician can perform this action."

@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { LoginRequest, UserDto } from '@campus/api-client';
 import { api, onSessionExpired, tokenStore } from './api';
-import { changeLanguage } from './i18n';
 import { registerForPush, unregisterPush } from './notifications';
 
 /** MANAGER (all-in-one) gets the technician tabs plus a Report tab. */
@@ -48,8 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await api.auth.login(body);
       await tokenStore.set(res);
       qc.setQueryData(['me'], res.user);
-      // Adopt the profile language (may reload the app to switch RTL/LTR).
-      await changeLanguage(res.user.preferredLanguage);
+      // Keep the language picked on the login screen. Adopting the profile language here
+      // could flip RTL/LTR, which needs an app reload right after sign-in, and that reload
+      // dropped users back on the login screen. The language can be changed in Profile.
       return res.user;
     },
     [qc],

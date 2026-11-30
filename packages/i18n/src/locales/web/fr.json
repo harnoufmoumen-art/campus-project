@@ -172,6 +172,7 @@
     "send": "Envoyer",
     "assign": "Assigner",
     "reassign": "Réassigner",
+    "autoAssign": "Assigner automatiquement",
     "changePriority": "Changer la priorité",
     "approveClosure": "Valider la clôture",
     "reopen": "Rouvrir",
@@ -397,6 +398,7 @@
     "descriptionField": "Détails (facultatif)",
     "roomField": "Salle",
     "photo": "Photo",
+    "photoOptional": "Photo (facultative)",
     "submit": "Envoyer le signalement",
     "submitted": "Merci ! Le ticket n°{number} a été créé.",
     "uploading": "Envoi de la photo…"

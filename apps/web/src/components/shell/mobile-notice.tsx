@@ -59,22 +59,22 @@ export function QuickReport({ onCreated }: { onCreated?: (ticketId: string) => v
   const [roomId, setRoomId] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [done, setDone] = useState<number | null>(null);
+  // Staff (manager, supervisor, admin) may log a report without a photo; reporters need one.
+  const { isStaff } = useAuth();
 
   const categories = useQuery({ queryKey: ['categories'], queryFn: () => api.categories.list() });
   const rooms = useQuery({ queryKey: ['rooms', 'all'], queryFn: () => api.rooms.list({ pageSize: 200 }) });
 
   const submit = useMutation({
     mutationFn: async () => {
-      if (!file) throw new Error(t('photo'));
-      const target = await api.media.uploadUrl({ contentType: file.type || 'image/jpeg', kind: 'BEFORE', sizeBytes: file.size, fileName: file.name });
-      await api.uploadToSignedUrl(target, file);
-      return api.tickets.create({
-        title,
-        description: description || undefined,
-        categoryId,
-        roomId,
-        media: [{ key: target.key, type: target.type, takenAt: new Date().toISOString() }],
-      });
+      if (!file && !isStaff) throw new Error(t('photo'));
+      const media = [];
+      if (file) {
+        const target = await api.media.uploadUrl({ contentType: file.type || 'image/jpeg', kind: 'BEFORE', sizeBytes: file.size, fileName: file.name });
+        await api.uploadToSignedUrl(target, file);
+        media.push({ key: target.key, type: target.type, takenAt: new Date().toISOString() });
+      }
+      return api.tickets.create({ title, description: description || undefined, categoryId, roomId, media });
     },
     onSuccess: (ticket) => {
       setDone(ticket.number);
@@ -128,7 +128,7 @@ export function QuickReport({ onCreated }: { onCreated?: (ticketId: string) => v
           <Field label={t('descriptionField')} htmlFor="qr-desc">
             <Textarea id="qr-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
-          <Field label={t('photo')} htmlFor="qr-photo">
+          <Field label={isStaff ? t('photoOptional') : t('photo')} htmlFor="qr-photo">
             <label htmlFor="qr-photo" className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed p-3 text-sm">
               <Camera className="h-4 w-4" aria-hidden />
               <Bdi>{file ? file.name : t('photo')}</Bdi>

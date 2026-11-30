@@ -23,7 +23,7 @@ const Id = () => Param('id', ParseUUIDPipe);
 export class TicketsController {
   constructor(private readonly tickets: TicketsService) {}
 
-  /** Report a problem. Requires ≥1 BEFORE media. Triggers auto-assignment and SLA timers. */
+  /** Report a problem. Reporters must attach ≥1 BEFORE media (optional for staff). Triggers auto-assignment and SLA timers. */
   @Post()
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateTicketDto) {
     return this.tickets.create(user, dto);
@@ -60,6 +60,14 @@ export class TicketsController {
   @HttpCode(200)
   assign(@CurrentUser() user: AuthUser, @Id() id: string, @Body() dto: AssignTicketDto) {
     return this.tickets.assign(user, id, dto);
+  }
+
+  /** Let the system pick the best technician now (skill → on shift → workload → building). */
+  @Roles(...STAFF)
+  @Post(':id/auto-assign')
+  @HttpCode(200)
+  autoAssign(@CurrentUser() user: AuthUser, @Id() id: string) {
+    return this.tickets.autoAssignNow(user, id);
   }
 
   @Roles('TECHNICIAN')

@@ -5,12 +5,13 @@
  *   1. active TECHNICIAN
  *   2. has a skill for the ticket's category
  *   3. location: home campus matches the ticket's campus (or technician has no home campus)
- *   4. currently on shift
  * Ranking:
- *   1. lowest open workload
- *   2. same primary building as the ticket
- *   3. higher skill level
- *   4. stable tie-break by id
+ *   1. currently on shift (off-shift technicians are a fallback, so a report filed at
+ *      night or before shifts are set up still reaches someone instead of waiting)
+ *   2. lowest open workload
+ *   3. same primary building as the ticket
+ *   4. higher skill level
+ *   5. stable tie-break by id
  */
 export interface AssignmentCandidate {
   id: string;
@@ -43,8 +44,7 @@ export function eligibleCandidates(target: AssignmentTarget, candidates: Assignm
         c.isActive &&
         c.role === 'TECHNICIAN' &&
         c.skills[target.categoryId] !== undefined &&
-        (c.campusId === null || c.campusId === target.campusId) &&
-        c.onShift,
+        (c.campusId === null || c.campusId === target.campusId),
     )
     .map((c) => ({
       candidate: c,
@@ -56,6 +56,7 @@ export function eligibleCandidates(target: AssignmentTarget, candidates: Assignm
 export function rankCandidates(target: AssignmentTarget, candidates: AssignmentCandidate[]): RankedCandidate[] {
   return eligibleCandidates(target, candidates).sort(
     (a, b) =>
+      Number(b.candidate.onShift) - Number(a.candidate.onShift) ||
       a.candidate.openWorkload - b.candidate.openWorkload ||
       Number(b.sameBuilding) - Number(a.sameBuilding) ||
       b.skillLevel - a.skillLevel ||

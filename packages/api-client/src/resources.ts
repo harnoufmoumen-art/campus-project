@@ -130,6 +130,8 @@ export function createResources(request: Req, download: Dl) {
       get: (id: string) => request<TicketDetail>('GET', `/tickets/${id}`),
       create: (body: CreateTicketRequest) => request<TicketDetail>('POST', '/tickets', body),
       assign: (id: string, technicianId: string, note?: string) => request<TicketDetail>('POST', `/tickets/${id}/assign`, { technicianId, note }),
+      /** Let the system pick the best technician now. */
+      autoAssign: (id: string) => request<TicketDetail>('POST', `/tickets/${id}/auto-assign`),
       accept: (id: string) => request<TicketDetail>('POST', `/tickets/${id}/accept`),
       decline: (id: string, reason: string) => request<{ ok: true }>('POST', `/tickets/${id}/decline`, { reason }),
       start: (id: string) => request<TicketDetail>('POST', `/tickets/${id}/start`),

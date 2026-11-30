@@ -67,13 +67,13 @@ export class CreateTicketDto {
   @IsEnum(Language)
   originalLanguage?: Language;
 
-  /** At least one BEFORE photo/video/audio (keys from POST /media/upload-url). */
+  /** BEFORE photo/video/audio (keys from POST /media/upload-url). Required for reporters; optional for staff. */
+  @IsOptional()
   @IsArray()
-  @ArrayMinSize(1)
   @ArrayMaxSize(10)
   @ValidateNested({ each: true })
   @Type(() => MediaInputDto)
-  media: MediaInputDto[];
+  media?: MediaInputDto[];
 }
 
 export class TicketListQuery extends PaginationQuery {

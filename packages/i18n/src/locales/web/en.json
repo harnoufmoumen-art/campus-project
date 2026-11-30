@@ -172,6 +172,7 @@
     "send": "Send",
     "assign": "Assign",
     "reassign": "Reassign",
+    "autoAssign": "Auto-assign",
     "changePriority": "Change priority",
     "approveClosure": "Approve closure",
     "reopen": "Reopen",
@@ -397,6 +398,7 @@
     "descriptionField": "Details (optional)",
     "roomField": "Room",
     "photo": "Photo",
+    "photoOptional": "Photo (optional)",
     "submit": "Send report",
     "submitted": "Thank you! Ticket #{number} was created.",
     "uploading": "Uploading photo…"

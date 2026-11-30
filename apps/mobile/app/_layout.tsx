@@ -14,7 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavThemeProvider } from '@react-navigation/native';
 import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_700Bold, useFonts } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { QueryClient } from '@tanstack/react-query';
+import { defaultShouldDehydrateQuery, QueryClient, type Query } from '@tanstack/react-query';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useTranslation } from 'react-i18next';
@@ -46,6 +46,14 @@ const queryClient = new QueryClient({
 });
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'cm.queryCache', throttleTime: 2000 });
 
+/**
+ * Never persist a signed-out user. Saves are throttled (2 s), so a reload right after sign-in
+ * (RTL/LTR switch) could restore the stale `me = null` from before login, and with its 10-min
+ * staleTime the app showed the login screen again. Without it, `me` is fetched from the token.
+ */
+const shouldDehydrateQuery = (q: Query) =>
+  defaultShouldDehydrateQuery(q) && !(q.queryKey[0] === 'me' && q.state.data == null);
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_700Bold });
   const [ready, setReady] = useState(false);
@@ -64,7 +72,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: 7 * 24 * 3600_000, buster: 'v1' }}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: 7 * 24 * 3600_000, buster: 'v1', dehydrateOptions: { shouldDehydrateQuery } }}>
           <ThemeProvider>
             <AuthProvider>
               <OutboxProvider>

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { CheckCircle2, Copy, ExternalLink, Lock, PauseCircle, Play, RotateCcw, Send, UserPlus, XCircle } from 'lucide-react';
+import { CheckCircle2, Copy, ExternalLink, Lock, PauseCircle, Play, RotateCcw, Send, UserPlus, Wand2, XCircle } from 'lucide-react';
 import { ApiRequestError, type Severity, type TicketDetail } from '@campus/api-client';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/format';
@@ -79,6 +79,12 @@ export function TicketDetailView({ id, inPanel }: { id: string; inPanel?: boolea
             <Button size="sm" onClick={() => setDialog('assign')}>
               <UserPlus aria-hidden />
               {tk.assigneeId ? t('reassign') : t('assign')}
+            </Button>
+          ) : null}
+          {isOpen ? (
+            <Button size="sm" variant="outline" onClick={() => action.mutate(() => api.tickets.autoAssign(tk.id))} disabled={action.isPending}>
+              <Wand2 aria-hidden />
+              {t('autoAssign')}
             </Button>
           ) : null}
           {tk.status === 'RESOLVED' ? (

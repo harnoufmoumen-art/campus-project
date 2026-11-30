@@ -172,6 +172,7 @@
     "send": "إرسال",
     "assign": "إسناد",
     "reassign": "إعادة الإسناد",
+    "autoAssign": "إسناد تلقائي",
     "changePriority": "تغيير الأولوية",
     "approveClosure": "اعتماد الإغلاق",
     "reopen": "إعادة الفتح",
@@ -397,6 +398,7 @@
     "descriptionField": "تفاصيل (اختياري)",
     "roomField": "القاعة",
     "photo": "صورة",
+    "photoOptional": "صورة (اختيارية)",
     "submit": "إرسال البلاغ",
     "submitted": "شكرًا لك! تم إنشاء البلاغ رقم {number}.",
     "uploading": "جارٍ رفع الصورة…"

@@ -42,6 +42,7 @@ export const Errors = {
   ratingNotAllowed: () => new AppException('errors.ratingNotAllowed', HttpStatus.FORBIDDEN),
   ratingExists: () => new AppException('errors.ratingExists', HttpStatus.CONFLICT),
   technicianNotEligible: () => new AppException('errors.technicianNotEligible', HttpStatus.UNPROCESSABLE_ENTITY),
+  noEligibleTechnician: () => new AppException('errors.noEligibleTechnician', HttpStatus.UNPROCESSABLE_ENTITY),
   emailTaken: () => new AppException('errors.emailTaken', HttpStatus.CONFLICT),
   qrNotFound: () => new AppException('errors.qrNotFound', HttpStatus.NOT_FOUND),
   notAssignee: () => new AppException('errors.notAssignee', HttpStatus.FORBIDDEN),

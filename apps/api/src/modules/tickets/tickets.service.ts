@@ -170,7 +170,9 @@ export class TicketsService {
   // ───────────────────────────── Create ─────────────────────────────
 
   async create(user: AuthUser, dto: CreateTicketDto) {
-    if (!dto.media?.length) throw Errors.beforeMediaRequired();
+    // Reporters must attach a photo/video/voice note; staff (manager, supervisor, admin)
+    // may log a report without one, e.g. a problem phoned in to the maintenance desk.
+    if (!dto.media?.length && !isStaff(user)) throw Errors.beforeMediaRequired();
 
     const category = await this.db.category.findFirst({ where: { id: dto.categoryId, isActive: true } });
     if (!category) throw Errors.notFound('category');
@@ -206,7 +208,7 @@ export class TicketsService {
     const severity = dto.severity ?? category.defaultSeverity;
     const policy = await this.sla.findPolicy(category.id, severity);
     const now = new Date();
-    const mediaRows = await this.media.prepare(dto.media, 'BEFORE', user.id);
+    const mediaRows = await this.media.prepare(dto.media ?? [], 'BEFORE', user.id);
     const searchText = buildSearchText(dto.title, dto.description, names);
     const originalLanguage = (dto.originalLanguage ?? RequestCtx.lang()) as Lang;
 
@@ -286,6 +288,16 @@ export class TicketsService {
     const tech = await this.db.user.findFirst({ where: { id: dto.technicianId, isActive: true, role: { name: { in: ASSIGNABLE_ROLES } } } });
     if (!tech) throw Errors.technicianNotEligible();
     await this.applyAssignment(ticket, tech.id, user, 'MANUAL', dto.note);
+    return this.get(user, id);
+  }
+
+  /** "Auto-assign" button: let the system pick the best technician now (staff only). */
+  async autoAssignNow(user: AuthUser, id: string) {
+    this.requireRole(user, 'assign');
+    const ticket = await this.load(id);
+    const tech = await this.autoAssign.findBest({ categoryId: ticket.categoryId, campusId: ticket.campusId, buildingId: ticket.buildingId });
+    if (!tech) throw Errors.noEligibleTechnician();
+    await this.applyAssignment(ticket, tech.id, user, 'AUTO');
     return this.get(user, id);
   }
 

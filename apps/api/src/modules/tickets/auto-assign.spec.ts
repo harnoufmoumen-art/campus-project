@@ -31,8 +31,14 @@ describe('auto-assignment', () => {
       expect(r.map((x) => x.candidate.id).sort()).toEqual(['any', 'same']);
     });
 
-    it('requires being on shift', () => {
-      expect(pickTechnician(target, [tech({ id: 'off', onShift: false })])).toBeNull();
+    it('prefers technicians on shift, even with a higher workload', () => {
+      const off = tech({ id: 'off', onShift: false, openWorkload: 0 });
+      const on = tech({ id: 'on', onShift: true, openWorkload: 5 });
+      expect(pickTechnician(target, [off, on])?.id).toBe('on');
+    });
+
+    it('falls back to an off-shift technician when nobody is on shift', () => {
+      expect(pickTechnician(target, [tech({ id: 'off', onShift: false })])?.id).toBe('off');
     });
 
     it('excludes inactive users and non-technicians', () => {

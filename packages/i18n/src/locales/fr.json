@@ -62,6 +62,7 @@
     "ratingNotAllowed": "Seul le déclarant peut évaluer un ticket résolu ou clôturé.",
     "ratingExists": "Ce ticket a déjà été évalué.",
     "technicianNotEligible": "L'utilisateur sélectionné n'est pas un technicien actif.",
+    "noEligibleTechnician": "Aucun technicien n'a la compétence pour cette catégorie à cet endroit.",
     "emailTaken": "Cet e-mail est déjà utilisé.",
     "qrNotFound": "Aucune salle ne correspond à ce code QR.",
     "notAssignee": "Seul le technicien assigné peut effectuer cette action."
